@@ -1,0 +1,21 @@
+{
+  "name": "hanko",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "bun --filter '*' test",
+    "build": "bun --filter @hanko/web build",
+    "typecheck": "bun --filter '*' typecheck",
+    "fmt": "vp fmt",
+    "fmt:check": "vp fmt --check",
+    "compile": "bun apps/cli/scripts/compile.ts"
+  },
+  "devDependencies": {
+    "vite-plus": "1.8.0"
+  }
+}

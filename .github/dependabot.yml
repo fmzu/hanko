@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # Bun 依存。bun ecosystem は bun.lock も更新するので、lockfile 同期用ワークフローは不要
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # 公開から7日経っていない版は取り込まない（乗っ取りで公開された毒入り版は数日で削除されることが多い）
+    # セキュリティ修正の PR はこの待ち時間の対象外
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  # GitHub Actions 自体のバージョン管理（commit SHA 固定でも SHA ごと更新してくれる）
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+      include: "scope"
