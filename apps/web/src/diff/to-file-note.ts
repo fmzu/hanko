@@ -4,7 +4,7 @@ import type { DiffFile } from "@/diff/types"
 
 /**
  * 最初はたたむファイルに、その理由の短い言葉を付ける（たたまれているのを見落とさないように）。理由が無ければ null。
- * generated は入れ先の `.gitattributes` の linguist-generated（false と書かれていれば lock ファイルでも開く）
+ * generated は入れ先の `.gitattributes` の linguist-generated（false と書かれていれば、lock ファイルの名前でもたたまない）
  */
 export function toFileNote(file: DiffFile, generated: Record<string, boolean>): string | null {
   const path = file.newPath ?? file.oldPath ?? ""
