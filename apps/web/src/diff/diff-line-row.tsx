@@ -18,7 +18,7 @@ export function DiffLineRow(props: Props) {
       <td className={cn("w-12 select-none px-2 text-right align-top", style.number)}>
         {props.line.newNumber}
       </td>
-      <td className="whitespace-pre px-2">
+      <td className="whitespace-pre-wrap break-all px-2">
         <span className="select-none pr-2">{style.mark}</span>
         {props.line.text}
       </td>

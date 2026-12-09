@@ -9,7 +9,7 @@ type Props = {
   defaultOpen: boolean
 }
 
-/** 1ファイルの差分。見出しを押すとたたむ */
+/** 1ファイルの差分。見出しを押すとたたむ。長い行は折り返す（横にスクロールしないと読めない行を作らないため） */
 export function DiffFileCard(props: Props) {
   const openState = useState(props.defaultOpen)
   const open = openState[0]
@@ -25,7 +25,12 @@ export function DiffFileCard(props: Props) {
       ) : null}
       {open && props.file.hunks.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse font-mono text-xs leading-5">
+          <table className="w-full table-fixed border-collapse font-mono text-xs leading-5">
+            <colgroup>
+              <col className="w-12" />
+              <col className="w-12" />
+              <col />
+            </colgroup>
             {props.file.hunks.map((hunk, index) => (
               <DiffHunkRows key={`${index}-${hunk.header}`} hunk={hunk} />
             ))}

@@ -11,7 +11,7 @@ export function DiffHunkRows(props: Props) {
     <tbody>
       <tr className="bg-blue-50 text-blue-900/70">
         <td colSpan={2} className="select-none px-2" />
-        <td className="whitespace-pre px-2 py-1">{props.hunk.header}</td>
+        <td className="whitespace-pre-wrap break-all px-2 py-1">{props.hunk.header}</td>
       </tr>
       {props.hunk.lines.map((line, index) => (
         <DiffLineRow key={`${index}-${line.oldNumber}-${line.newNumber}`} line={line} />
