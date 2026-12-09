@@ -28,9 +28,13 @@ export function CheckLog(props: Props) {
     return <p className="text-destructive">{query.error.message}</p>
   }
 
-  return (
-    <pre className="max-h-80 overflow-auto p-3 font-mono text-xs">
-      {query.data === undefined ? "読みこみ中…" : query.data.log || "（出力なし）"}
-    </pre>
-  )
+  if (query.data === undefined || query.data.log === "") {
+    return (
+      <p className="p-3 text-xs text-muted-foreground">
+        {query.data === undefined ? "読みこみ中…" : "（出力なし）"}
+      </p>
+    )
+  }
+
+  return <pre className="max-h-80 overflow-auto p-3 font-mono text-xs">{query.data.log}</pre>
 }
