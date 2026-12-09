@@ -21,21 +21,22 @@ export function CheckRuns(props: Props) {
   if (props.check === null) {
     return (
       <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-medium">確認</h3>
+        <h3 className="font-semibold">確認</h3>
         <p className="text-muted-foreground">確認はまだ流れていない（serve の見回りを待つ）</p>
       </section>
     )
   }
 
   const check = props.check
+  const markLabels = toMarkLabels(check.marks)
 
   return (
     <section className="space-y-2 py-4 text-sm">
-      <h3 className="font-medium">確認</h3>
+      <h3 className="font-semibold">確認</h3>
       {check.message === null ? null : <p className="text-muted-foreground">{check.message}</p>}
-      <p className="text-xs text-muted-foreground">
-        目印: {toMarkLabels(check.marks).join("・") || "なし"}
-      </p>
+      {markLabels.length === 0 ? null : (
+        <p className="text-xs text-muted-foreground">目印: {markLabels.join("・")}</p>
+      )}
       {check.runs.map((run) => (
         <div key={run.logFile} className="space-y-1">
           <div className="flex items-center gap-2">
@@ -49,7 +50,8 @@ export function CheckRuns(props: Props) {
             )}
             <span className="font-mono">{run.name}</span>
             <span className="text-xs text-muted-foreground">
-              {run.kind}・{Math.round(run.durationMs / 100) / 10} 秒
+              {run.kind === run.name ? "" : `${run.kind}・`}
+              {Math.round(run.durationMs / 100) / 10} 秒
             </span>
             <Button
               size="sm"

@@ -42,3 +42,25 @@ test("コマンドごとの合否を並べ、開いたログだけ読む", async
   expect(await screen.findByText("時間切れのログ")).toBeTruthy()
   expect(requests).toHaveLength(1)
 })
+
+test("名前と種類が同じなら種類を重ねて出さず、目印が無ければ目印の行を出さない", () => {
+  const sample = sampleCheckResult()
+  const run: CheckRun = {
+    name: "test",
+    kind: "test",
+    exitCode: 0,
+    passed: true,
+    timedOut: false,
+    durationMs: 1200,
+    logFile: "0-test.log",
+  }
+  const check = {
+    ...sample,
+    marks: { touchesTests: false, touchesCheckConfig: false, touchesScripts: false },
+    runs: [run],
+  }
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
+
+  expect(screen.getByText("1.2 秒")).toBeTruthy()
+  expect(screen.queryByText(/目印/)).toBeNull()
+})

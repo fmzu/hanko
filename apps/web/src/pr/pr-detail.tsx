@@ -66,7 +66,7 @@ export function PrDetail(props: Props) {
         />
       </header>
       <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-medium">頼んだこと</h3>
+        <h3 className="font-semibold">頼んだこと</h3>
         {detail.issue === null ? (
           <p className="text-muted-foreground">紐づく Issue は無い</p>
         ) : (
@@ -79,7 +79,7 @@ export function PrDetail(props: Props) {
         {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
       </section>
       <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-medium">変わったファイル</h3>
+        <h3 className="font-semibold">変わったファイル</h3>
         {detail.files === null ? (
           <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
         ) : (

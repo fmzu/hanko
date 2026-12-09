@@ -14,7 +14,7 @@ export function PrTalk(props: Props) {
 
   return (
     <section className="space-y-3 py-4 text-sm">
-      <h3 className="font-medium">レビューとコメント</h3>
+      <h3 className="font-semibold">レビューとコメント</h3>
       {entries.length === 0 ? <p className="text-muted-foreground">まだ無い</p> : null}
       {entries.map((entry) => (
         <div key={entry.id} className="space-y-1">
