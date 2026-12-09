@@ -27,7 +27,7 @@ test("コマンドごとの合否を並べ、開いたログだけ読む", async
   const requests = fakeApi(() => ({ log: "時間切れのログ" }))
   const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
 
-  expect(screen.getByText("合格")).toBeTruthy()
+  expect(screen.getByLabelText("合格")).toBeTruthy()
   expect(screen.getByText("時間切れ")).toBeTruthy()
   expect(requests).toEqual([])
 

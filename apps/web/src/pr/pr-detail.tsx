@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { apiClient } from "@/api-client"
-import { Card } from "@/components/ui/card"
 import { CheckRuns } from "@/pr/check-runs"
 import { PrDiff } from "@/pr/pr-diff"
 import { PrMergeSection } from "@/pr/pr-merge-section"
@@ -34,8 +33,8 @@ export function PrDetail(props: Props) {
   const detail = query.data
 
   return (
-    <article className="space-y-4">
-      <header>
+    <article className="divide-y">
+      <header className="pb-4">
         <PrMergeSection
           repo={props.repo}
           prId={detail.pr.id}
@@ -66,36 +65,32 @@ export function PrDetail(props: Props) {
           }
         />
       </header>
-      <Card className="gap-0 p-0">
-        <div className="space-y-2 p-4 text-sm">
-          <h3 className="font-medium">頼んだこと</h3>
-          {detail.issue === null ? (
-            <p className="text-muted-foreground">紐づく Issue は無い</p>
-          ) : (
-            <p className="whitespace-pre-wrap">
-              <span className="font-medium">{detail.issue.title}</span>
-              {"\n"}
-              {detail.issue.body}
-            </p>
-          )}
-          {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
-        </div>
-      </Card>
-      <Card className="gap-0 p-0">
-        <div className="space-y-2 p-4 text-sm">
-          <h3 className="font-medium">変わったファイル</h3>
-          {detail.files === null ? (
-            <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
-          ) : (
-            <ul className="font-mono text-xs">
-              {detail.files.map((file) => (
-                <li key={file}>{file}</li>
-              ))}
-            </ul>
-          )}
-          <PrDiff repo={props.repo} prId={props.prId} headSha={detail.row.headSha} />
-        </div>
-      </Card>
+      <section className="space-y-2 py-4 text-sm">
+        <h3 className="font-medium">頼んだこと</h3>
+        {detail.issue === null ? (
+          <p className="text-muted-foreground">紐づく Issue は無い</p>
+        ) : (
+          <p className="whitespace-pre-wrap">
+            <span className="font-medium">{detail.issue.title}</span>
+            {"\n"}
+            {detail.issue.body}
+          </p>
+        )}
+        {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
+      </section>
+      <section className="space-y-2 py-4 text-sm">
+        <h3 className="font-medium">変わったファイル</h3>
+        {detail.files === null ? (
+          <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
+        ) : (
+          <ul className="font-mono text-xs">
+            {detail.files.map((file) => (
+              <li key={file}>{file}</li>
+            ))}
+          </ul>
+        )}
+        <PrDiff repo={props.repo} prId={props.prId} headSha={detail.row.headSha} />
+      </section>
       <CheckRuns repo={props.repo} prId={props.prId} check={detail.row.check} />
       <PrTalk pr={detail.pr} />
     </article>
