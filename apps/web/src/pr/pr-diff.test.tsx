@@ -16,7 +16,7 @@ function oneLineDiff(text: string): string {
 }
 
 test("開いたらすぐ差分を読んで出す", async () => {
-  const requests = fakeApi(() => ({ diff: oneLineDiff("一行足した") }))
+  const requests = fakeApi(() => ({ diff: oneLineDiff("一行足した"), generated: {} }))
   const screen = renderWithQuery(<PrDiff repo="/r" prId="a1" headSha="1111" heading={null} />)
 
   expect(await screen.findByText("一行足した")).toBeTruthy()
@@ -24,7 +24,7 @@ test("開いたらすぐ差分を読んで出す", async () => {
 })
 
 test("head が進んだら、開いている差分を読み直す", async () => {
-  const head = { diff: oneLineDiff("古い") }
+  const head = { diff: oneLineDiff("古い"), generated: {} }
   fakeApi(() => head)
   const screen = renderWithQuery(<PrDiff repo="/r" prId="a1" headSha="1111" heading={null} />)
   await screen.findByText("古い")

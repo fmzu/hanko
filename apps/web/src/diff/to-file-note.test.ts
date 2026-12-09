@@ -13,10 +13,15 @@ const file: DiffFile = {
 }
 
 test("ふつうのファイルには理由を付けない", () => {
-  expect(toFileNote(file)).toBeNull()
+  expect(toFileNote(file, {})).toBeNull()
 })
 
 test("lock ファイルと、変わった行が多いファイルに理由を付ける", () => {
-  expect(toFileNote({ ...file, newPath: "bun.lock" })).toBe("自動で作られるファイル")
-  expect(toFileNote({ ...file, additions: 401, deletions: 0 })).toBe("変更が多いファイル")
+  expect(toFileNote({ ...file, newPath: "bun.lock" }, {})).toBe("自動で作られるファイル")
+  expect(toFileNote({ ...file, additions: 401, deletions: 0 }, {})).toBe("変更が多いファイル")
+})
+
+test(".gitattributes の指定は、lock ファイルの名前より先に見る", () => {
+  expect(toFileNote(file, { "src/app.ts": true })).toBe("自動で作られるファイル")
+  expect(toFileNote({ ...file, newPath: "bun.lock" }, { "bun.lock": false })).toBeNull()
 })

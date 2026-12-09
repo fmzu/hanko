@@ -26,7 +26,9 @@ export function PrDiff(props: Props) {
   })
 
   if (query.data !== undefined) {
-    return <DiffView diff={query.data.diff} heading={props.heading} />
+    return (
+      <DiffView diff={query.data.diff} generated={query.data.generated} heading={props.heading} />
+    )
   }
 
   return (

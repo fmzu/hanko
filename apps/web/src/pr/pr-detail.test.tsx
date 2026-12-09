@@ -30,7 +30,9 @@ test("題・ブランチ・頼んだ Issue・変わったファイル・マー�
     "+b",
   ].join("\n")
   const requests = fakeApi((request) =>
-    request.path === "/api/prs/diff" ? { diff } : { pr, issue, files: ["src/button.tsx"], row },
+    request.path === "/api/prs/diff"
+      ? { diff, generated: {} }
+      : { pr, issue, files: ["src/button.tsx"], row },
   )
   const screen = renderWithQuery(<PrDetail repo="/r" prId={pr.id} />)
 

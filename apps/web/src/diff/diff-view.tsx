@@ -4,9 +4,12 @@ import { DiffFileCard } from "@/diff/diff-file-card"
 import { DiffLineCount } from "@/diff/diff-line-count"
 import { parseDiff } from "@/diff/parse-diff"
 import { shouldOpenFile } from "@/diff/should-open-file"
+import { toFileNote } from "@/diff/to-file-note"
 
 type Props = {
   diff: string
+  /** 入れ先の `.gitattributes` で、自動で作られる（true）・そうでない（false）と書かれたファイル */
+  generated: Record<string, boolean>
   /** 足した・消した行の数を横に並べる見出し */
   heading: ReactNode
 }
@@ -58,7 +61,8 @@ export function DiffView(props: Props) {
         <DiffFileCard
           key={`${round}:${file.oldPath}:${file.newPath}`}
           file={file}
-          defaultOpen={all?.open ?? shouldOpenFile(file, files.length)}
+          defaultOpen={all?.open ?? shouldOpenFile(file, files.length, props.generated)}
+          note={toFileNote(file, props.generated)}
         />
       ))}
     </div>
