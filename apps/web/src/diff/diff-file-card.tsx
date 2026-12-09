@@ -5,11 +5,13 @@ import type { DiffFile } from "@/diff/types"
 
 type Props = {
   file: DiffFile
+  /** 最初に中身を開いておくか */
+  defaultOpen: boolean
 }
 
 /** 1ファイルの差分。見出しを押すとたたむ */
 export function DiffFileCard(props: Props) {
-  const openState = useState(true)
+  const openState = useState(props.defaultOpen)
   const open = openState[0]
   const setOpen = openState[1]
 

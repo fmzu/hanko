@@ -17,7 +17,7 @@ type Props = {
 }
 
 /**
- * PR の詳細。頼んだこと（Issue）・変わったファイル・確認の結果とログ・レビューとコメント。差分は開けば見られる。
+ * PR の詳細。頼んだこと（Issue）・変わったファイルと差分・確認の結果とログ・レビューとコメント。
  * 開いている PR は、ここからもマージできる
  */
 export function PrDetail(props: Props) {
@@ -41,6 +41,13 @@ export function PrDetail(props: Props) {
           title={detail.pr.title}
           mergeable={detail.row.approvable}
           isOpen={detail.pr.state === "open"}
+          status={
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              {toStatusTags(detail.row).map((tag) => (
+                <StatusTag key={tag.kind} tag={tag} />
+              ))}
+            </div>
+          }
           summary={
             <>
               <h2 className="text-xl font-semibold">{detail.pr.title}</h2>
@@ -49,11 +56,6 @@ export function PrDetail(props: Props) {
                 {detail.pr.author.name}・{formatTime(detail.pr.createdAt)} に作成・head{" "}
                 {detail.pr.headSha.slice(0, 7)}
               </p>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                {toStatusTags(detail.row).map((tag) => (
-                  <StatusTag key={tag.kind} tag={tag} />
-                ))}
-              </div>
               {detail.row.problems.length === 0 ? null : (
                 <ul className="list-disc pl-5 text-sm text-muted-foreground">
                   {detail.row.problems.map((problem) => (
@@ -79,17 +81,19 @@ export function PrDetail(props: Props) {
         {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
       </section>
       <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-semibold">変わったファイル</h3>
         {detail.files === null ? (
-          <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
+          <>
+            <h3 className="font-semibold">変わったファイル</h3>
+            <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
+          </>
         ) : (
-          <ul className="font-mono text-xs">
-            {detail.files.map((file) => (
-              <li key={file}>{file}</li>
-            ))}
-          </ul>
+          <PrDiff
+            repo={props.repo}
+            prId={props.prId}
+            headSha={detail.row.headSha}
+            heading={<h3 className="font-semibold">変わったファイル</h3>}
+          />
         )}
-        <PrDiff repo={props.repo} prId={props.prId} headSha={detail.row.headSha} />
       </section>
       <CheckRuns repo={props.repo} prId={props.prId} check={detail.row.check} />
       <PrTalk pr={detail.pr} />

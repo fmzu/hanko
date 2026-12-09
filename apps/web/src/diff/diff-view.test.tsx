@@ -19,7 +19,7 @@ const diff = [
 ].join("\n")
 
 test("ファイルごとに見出しと足した・消した数を出し、行を色分けする", () => {
-  const screen = render(<DiffView diff={diff} />)
+  const screen = render(<DiffView diff={diff} heading={<h3>変わったファイル</h3>} />)
 
   expect(screen.getByText("2 ファイル・", { exact: false })).toBeTruthy()
   expect(screen.getByText("src/app.ts")).toBeTruthy()
@@ -29,7 +29,7 @@ test("ファイルごとに見出しと足した・消した数を出し、行�
 })
 
 test("見出しを押すとたたむ", () => {
-  const screen = render(<DiffView diff={diff} />)
+  const screen = render(<DiffView diff={diff} heading={<h3>変わったファイル</h3>} />)
 
   fireEvent.click(screen.getByRole("button", { name: /new\.txt/ }))
 
@@ -38,7 +38,24 @@ test("見出しを押すとたたむ", () => {
 })
 
 test("差分が空なら、そう出す", () => {
-  const screen = render(<DiffView diff="" />)
+  const screen = render(<DiffView diff="" heading={<h3>変わったファイル</h3>} />)
 
   expect(screen.getByText("変わったところは無い")).toBeTruthy()
+})
+
+test("変わったファイルが多いときは、最初はたたんでおく", () => {
+  const many = Array.from({ length: 11 }, (_, index) =>
+    [
+      `diff --git a/f${index}.txt b/f${index}.txt`,
+      `--- a/f${index}.txt`,
+      `+++ b/f${index}.txt`,
+      "@@ -1 +1 @@",
+      `-古い${index}`,
+      `+新しい${index}`,
+    ].join("\n"),
+  ).join("\n")
+  const screen = render(<DiffView diff={many} heading={<h3>変わったファイル</h3>} />)
+
+  expect(screen.getByText("f0.txt")).toBeTruthy()
+  expect(screen.queryByText("新しい0")).toBeNull()
 })
