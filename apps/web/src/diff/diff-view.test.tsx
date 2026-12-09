@@ -59,3 +59,26 @@ test("変わったファイルが多いときは、最初はたたんでおく",
   expect(screen.getByText("f0.txt")).toBeTruthy()
   expect(screen.queryByText("新しい0")).toBeNull()
 })
+
+test("lock ファイルは最初はたたみ、全部開く・全部たたむで、そろえて開け閉めする", () => {
+  const withLock = [
+    diff,
+    "diff --git a/bun.lock b/bun.lock",
+    "--- a/bun.lock",
+    "+++ b/bun.lock",
+    "@@ -1 +1 @@",
+    "-古い lock",
+    "+新しい lock",
+  ].join("\n")
+  const screen = render(<DiffView diff={withLock} heading={<h3>変わったファイル</h3>} />)
+
+  expect(screen.queryByText("新しい lock")).toBeNull()
+  expect(screen.getByText("const b = 3")).toBeTruthy()
+
+  fireEvent.click(screen.getByRole("button", { name: "全部開く" }))
+  expect(screen.getByText("新しい lock")).toBeTruthy()
+
+  fireEvent.click(screen.getByRole("button", { name: "全部たたむ" }))
+  expect(screen.queryByText("新しい lock")).toBeNull()
+  expect(screen.queryByText("const b = 3")).toBeNull()
+})
