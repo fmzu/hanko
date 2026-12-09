@@ -1,4 +1,5 @@
 import { DiffLineCount } from "@/diff/diff-line-count"
+import { toFileNote } from "@/diff/to-file-note"
 import { toFileTitle } from "@/diff/to-file-title"
 import type { DiffFile } from "@/diff/types"
 
@@ -20,6 +21,9 @@ export function DiffFileHeader(props: Props) {
       <span className="text-muted-foreground">{props.open ? "▾" : "▸"}</span>
       <span className="font-semibold">{toFileTitle(props.file)}</span>
       <DiffLineCount additions={props.file.additions} deletions={props.file.deletions} />
+      {toFileNote(props.file) === null ? null : (
+        <span className="font-sans text-muted-foreground">{toFileNote(props.file)}</span>
+      )}
       {props.file.modeChange === null ? null : (
         <span className="text-muted-foreground">
           モード {props.file.modeChange.old} → {props.file.modeChange.new}

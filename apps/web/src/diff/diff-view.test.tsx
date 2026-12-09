@@ -82,3 +82,17 @@ test("lock ファイルは最初はたたみ、全部開く・全部たたむで
   expect(screen.queryByText("新しい lock")).toBeNull()
   expect(screen.queryByText("const b = 3")).toBeNull()
 })
+
+test("たたんだ lock ファイルの見出しに、たたんだ理由を出す", () => {
+  const lockOnly = [
+    "diff --git a/bun.lock b/bun.lock",
+    "--- a/bun.lock",
+    "+++ b/bun.lock",
+    "@@ -1 +1 @@",
+    "-古い",
+    "+新しい",
+  ].join("\n")
+  const screen = render(<DiffView diff={lockOnly} heading={<h3>変わったファイル</h3>} />)
+
+  expect(screen.getByText("自動で作られるファイル")).toBeTruthy()
+})

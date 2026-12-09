@@ -30,7 +30,7 @@ export function CheckLog(props: Props) {
 
   return (
     <pre className="max-h-80 overflow-auto p-3 font-mono text-xs">
-      {query.data === undefined ? "読みこみ中…" : query.data.log}
+      {query.data === undefined ? "読みこみ中…" : query.data.log || "（出力なし）"}
     </pre>
   )
 }

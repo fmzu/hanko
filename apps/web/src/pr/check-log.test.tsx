@@ -21,3 +21,10 @@ test("読めなければ理由を出す", async () => {
 
   expect(await screen.findByText("見つからない")).toBeTruthy()
 })
+
+test("何も出力しなかったコマンドは、空の箱でなく「出力なし」と出す", async () => {
+  fakeApi(() => ({ log: "" }))
+  const screen = renderWithQuery(<CheckLog {...props} />)
+
+  expect(await screen.findByText("（出力なし）")).toBeTruthy()
+})
