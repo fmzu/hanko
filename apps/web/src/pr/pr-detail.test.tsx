@@ -46,7 +46,7 @@ test("題・ブランチ・頼んだ Issue・変わったファイル・マー�
   expect(requests[0]).toMatchObject({ path: "/api/prs/detail" })
 })
 
-test("Issue が無い・ファイルを出せないときはそう書き、マージできない理由を出し、マージを押せなくする", async () => {
+test("Issue も本文も無ければ頼んだことを出さず、ファイルを出せないときはそう書き、マージできない理由を出し、マージを押せなくする", async () => {
   const pr = samplePr({})
   const row = {
     ...samplePrRow(pr.id, pr.title),
@@ -58,8 +58,9 @@ test("Issue が無い・ファイルを出せないときはそう書き、マ�
 
   const screen = renderWithQuery(<PrDetail repo="/r" prId={pr.id} />)
 
-  expect(await screen.findByText("紐づく Issue は無い")).toBeTruthy()
-  expect(screen.getByText("出せない（入れ先をまだ受け取っていない）")).toBeTruthy()
+  expect(await screen.findByText("出せない（入れ先が未受信）")).toBeTruthy()
+  expect(screen.queryByRole("heading", { name: "頼んだこと" })).toBeNull()
+  expect(screen.getByText("出せない（入れ先が未受信）")).toBeTruthy()
   expect(screen.getByText("衝突")).toBeTruthy()
   expect(screen.getByText("入れ先と衝突する: x.txt")).toBeTruthy()
   expect(screen.queryByText("マージ可")).toBeNull()

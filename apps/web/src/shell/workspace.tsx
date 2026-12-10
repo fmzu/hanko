@@ -29,7 +29,6 @@ export function Workspace(props: Props) {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="text-lg font-bold">hanko</h1>
-        <RepoPicker repos={query.data.repos} current={repo} />
         <nav className="flex gap-4 text-sm">
           <NavTab
             route={{ repo, view: "prs", id: null }}
@@ -42,15 +41,12 @@ export function Workspace(props: Props) {
             label="Issue"
           />
         </nav>
-        <AddRepoForm />
+        <div className="ml-auto flex items-center gap-2">
+          <RepoPicker repos={query.data.repos} current={repo} />
+          <AddRepoForm defaultOpen={query.data.repos.length === 0} />
+        </div>
       </header>
-      {repo === null ? (
-        <p className="text-sm text-muted-foreground">
-          リポジトリが無い。上でフォルダのパスを入れて登録する
-        </p>
-      ) : (
-        <RouteView route={{ ...props.route, repo }} />
-      )}
+      {repo === null ? null : <RouteView route={{ ...props.route, repo }} />}
     </div>
   )
 }

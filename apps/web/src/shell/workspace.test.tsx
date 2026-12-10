@@ -27,12 +27,10 @@ test("リポジトリを選んでいなければ最初のものを開き、今�
   )
 })
 
-test("リポジトリが1つも無ければ、登録のしかたを出す", async () => {
+test("リポジトリが1つも無ければ、足す入力欄を最初から開く", async () => {
   fakeApi(() => ({ repos: [] }))
 
   const screen = renderWithQuery(<Workspace route={{ repo: null, view: "prs", id: null }} />)
 
-  expect(
-    await screen.findByText("リポジトリが無い。上でフォルダのパスを入れて登録する"),
-  ).toBeTruthy()
+  expect(await screen.findByLabelText("足すリポジトリのフォルダのパス")).toBeTruthy()
 })

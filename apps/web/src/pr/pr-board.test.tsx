@@ -50,13 +50,12 @@ test("チェックを付けた順にマージを頼み、終わったら題名�
   await waitFor(() => expect(screen.queryByRole("link", { name: "検索" })).toBeNull())
 })
 
-test("マージできない PR はチェックできず、何も選ばなければ案内を出してマージを始められない", async () => {
+test("マージできない PR はチェックできず、何も選ばなければマージを始められない", async () => {
   boardApi({ done: false })
   const screen = renderWithQuery(<PrBoard repo="/r" />)
 
   const blocked = await screen.findByRole("checkbox", { name: "壊れた を選ぶ" })
   expect(blocked.hasAttribute("disabled")).toBe(true)
-  expect(screen.getByRole("button", { name: "マージ（0 件）" }).hasAttribute("disabled")).toBe(true)
-  expect(screen.getByText(/マージする PR に、入れたい順にチェックを付けてください/)).toBeTruthy()
+  expect(screen.getByRole("button", { name: "マージ" }).hasAttribute("disabled")).toBe(true)
   expect(screen.getByText("確認失敗")).toBeTruthy()
 })

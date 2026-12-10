@@ -1,4 +1,5 @@
 import type { CheckResult } from "@hanko/core/check/types"
+import { ClockIcon } from "lucide-react"
 import { CheckRunRow } from "@/pr/check-run-row"
 import { toMarkLabels } from "@/pr/to-mark-labels"
 
@@ -14,7 +15,10 @@ export function CheckRuns(props: Props) {
     return (
       <section className="space-y-2 py-4 text-sm">
         <h3 className="font-semibold">確認</h3>
-        <p className="text-muted-foreground">確認はまだ流れていない（serve の見回りを待つ）</p>
+        <p className="inline-flex items-center gap-1 text-muted-foreground">
+          <ClockIcon className="size-4" aria-hidden="true" />
+          確認待ち
+        </p>
       </section>
     )
   }

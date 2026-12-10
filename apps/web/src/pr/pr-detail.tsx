@@ -5,6 +5,7 @@ import { PrDiff } from "@/pr/pr-diff"
 import { PrMergeSection } from "@/pr/pr-merge-section"
 import { PrTalk } from "@/pr/pr-talk"
 import { StatusTag } from "@/pr/status-tag"
+import { toDetailProblems } from "@/pr/to-detail-problems"
 import { toStatusTags } from "@/pr/to-status-tags"
 import { formatTime } from "@/shell/format-time"
 import { readErrorMessage } from "@/shell/read-error-message"
@@ -56,9 +57,9 @@ export function PrDetail(props: Props) {
                 {detail.pr.author.name}・{formatTime(detail.pr.createdAt)} に作成・head{" "}
                 {detail.pr.headSha.slice(0, 7)}
               </p>
-              {detail.row.problems.length === 0 ? null : (
+              {toDetailProblems(detail.row.problems).length === 0 ? null : (
                 <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                  {detail.row.problems.map((problem) => (
+                  {toDetailProblems(detail.row.problems).map((problem) => (
                     <li key={problem.message}>{problem.message}</li>
                   ))}
                 </ul>
@@ -67,24 +68,24 @@ export function PrDetail(props: Props) {
           }
         />
       </header>
-      <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-semibold">頼んだこと</h3>
-        {detail.issue === null ? (
-          <p className="text-muted-foreground">紐づく Issue は無い</p>
-        ) : (
-          <p className="whitespace-pre-wrap">
-            <span className="font-medium">{detail.issue.title}</span>
-            {"\n"}
-            {detail.issue.body}
-          </p>
-        )}
-        {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
-      </section>
+      {detail.issue === null && detail.pr.body === "" ? null : (
+        <section className="space-y-2 py-4 text-sm">
+          <h3 className="font-semibold">頼んだこと</h3>
+          {detail.issue === null ? null : (
+            <p className="whitespace-pre-wrap">
+              <span className="font-medium">{detail.issue.title}</span>
+              {"\n"}
+              {detail.issue.body}
+            </p>
+          )}
+          {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
+        </section>
+      )}
       <section className="space-y-2 py-4 text-sm">
         {detail.files === null ? (
           <>
             <h3 className="font-semibold">変わったファイル</h3>
-            <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
+            <p className="text-muted-foreground">出せない（入れ先が未受信）</p>
           </>
         ) : (
           <PrDiff
