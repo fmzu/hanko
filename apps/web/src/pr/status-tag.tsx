@@ -2,23 +2,27 @@ import {
   CircleCheckIcon,
   CircleMinusIcon,
   CircleXIcon,
-  ClockIcon,
   GitMergeIcon,
+  LoaderCircleIcon,
   type LucideIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 import type { StatusKind, StatusTag as Tag } from "@/pr/to-status-tags"
 
-/** 種類ごとのアイコンと色。止まっている理由が重いほど目立つ色にする */
-const looks: Record<StatusKind, { icon: LucideIcon; className: string }> = {
-  mergeable: { icon: CircleCheckIcon, className: "text-green-700" },
-  waiting: { icon: ClockIcon, className: "text-muted-foreground" },
-  failed: { icon: CircleXIcon, className: "text-red-700" },
-  conflict: { icon: TriangleAlertIcon, className: "text-orange-700" },
-  unknown: { icon: TriangleAlertIcon, className: "text-orange-700" },
-  contained: { icon: CircleMinusIcon, className: "text-muted-foreground" },
-  closed: { icon: CircleMinusIcon, className: "text-muted-foreground" },
-  merged: { icon: GitMergeIcon, className: "text-purple-700" },
+/** 種類ごとのアイコンと色。止まっている理由が重いほど目立つ色にする。待っている間はアイコンを回す（そのうち変わると分かるように） */
+const looks: Record<StatusKind, { icon: LucideIcon; className: string; iconClassName: string }> = {
+  mergeable: { icon: CircleCheckIcon, className: "text-green-700", iconClassName: "" },
+  waiting: {
+    icon: LoaderCircleIcon,
+    className: "text-muted-foreground",
+    iconClassName: "animate-spin motion-reduce:animate-none",
+  },
+  failed: { icon: CircleXIcon, className: "text-red-700", iconClassName: "" },
+  conflict: { icon: TriangleAlertIcon, className: "text-orange-700", iconClassName: "" },
+  unknown: { icon: TriangleAlertIcon, className: "text-orange-700", iconClassName: "" },
+  contained: { icon: CircleMinusIcon, className: "text-muted-foreground", iconClassName: "" },
+  closed: { icon: CircleMinusIcon, className: "text-muted-foreground", iconClassName: "" },
+  merged: { icon: GitMergeIcon, className: "text-purple-700", iconClassName: "" },
 }
 
 type Props = {
@@ -35,7 +39,7 @@ export function StatusTag(props: Props) {
       className={`inline-flex items-center gap-1 text-xs font-medium ${look.className}`}
       title={props.tag.detail === "" ? undefined : props.tag.detail}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Icon className={`size-4 ${look.iconClassName}`} aria-hidden="true" />
       {props.tag.label}
     </span>
   )
