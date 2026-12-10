@@ -77,7 +77,7 @@ export function PrBoard(props: Props) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-16">順</TableHead>
+            <TableHead className="w-16" />
             <TableHead>題名</TableHead>
             <TableHead>状態</TableHead>
             <TableHead>更新</TableHead>

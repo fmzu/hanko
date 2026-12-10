@@ -5,6 +5,7 @@ import { PrDiff } from "@/pr/pr-diff"
 import { PrMergeSection } from "@/pr/pr-merge-section"
 import { PrTalk } from "@/pr/pr-talk"
 import { StatusTag } from "@/pr/status-tag"
+import { toDetailProblems } from "@/pr/to-detail-problems"
 import { toStatusTags } from "@/pr/to-status-tags"
 import { formatTime } from "@/shell/format-time"
 import { readErrorMessage } from "@/shell/read-error-message"
@@ -56,9 +57,9 @@ export function PrDetail(props: Props) {
                 {detail.pr.author.name}・{formatTime(detail.pr.createdAt)} に作成・head{" "}
                 {detail.pr.headSha.slice(0, 7)}
               </p>
-              {detail.row.problems.length === 0 ? null : (
+              {toDetailProblems(detail.row.problems).length === 0 ? null : (
                 <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                  {detail.row.problems.map((problem) => (
+                  {toDetailProblems(detail.row.problems).map((problem) => (
                     <li key={problem.message}>{problem.message}</li>
                   ))}
                 </ul>
