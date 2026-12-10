@@ -42,7 +42,7 @@ export function AddRepoForm(props: Props) {
 
   if (!open) {
     return (
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <PlusIcon aria-hidden="true" />
         リポジトリ
       </Button>
@@ -52,6 +52,11 @@ export function AddRepoForm(props: Props) {
   return (
     <form
       className="flex items-center gap-2"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setOpen(false)
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault()
         mutation.mutate(path)

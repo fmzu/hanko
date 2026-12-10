@@ -38,7 +38,7 @@ test("登録できなければ理由を出す", async () => {
   expect(await screen.findByText("見つからない")).toBeTruthy()
 })
 
-test("ふだんは「＋ リポジトリ」だけ出し、押すと入力欄を開き、やめると閉じる", () => {
+test("ふだんは「＋ リポジトリ」だけ出し、押すと入力欄を開き、✕ か Esc で閉じる", () => {
   fakeApi(() => null)
   const screen = renderWithQuery(<AddRepoForm defaultOpen={false} />)
 
@@ -47,5 +47,9 @@ test("ふだんは「＋ リポジトリ」だけ出し、押すと入力欄を�
   expect(screen.getByLabelText("足すリポジトリのフォルダのパス")).toBeTruthy()
 
   fireEvent.click(screen.getByRole("button", { name: "やめる" }))
+  expect(screen.queryByLabelText("足すリポジトリのフォルダのパス")).toBeNull()
+
+  fireEvent.click(screen.getByRole("button", { name: "リポジトリ" }))
+  fireEvent.keyDown(screen.getByLabelText("足すリポジトリのフォルダのパス"), { key: "Escape" })
   expect(screen.queryByLabelText("足すリポジトリのフォルダのパス")).toBeNull()
 })

@@ -29,8 +29,6 @@ export function Workspace(props: Props) {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="text-lg font-bold">hanko</h1>
-        <RepoPicker repos={query.data.repos} current={repo} />
-        <AddRepoForm defaultOpen={query.data.repos.length === 0} />
         <nav className="flex gap-4 text-sm">
           <NavTab
             route={{ repo, view: "prs", id: null }}
@@ -43,6 +41,10 @@ export function Workspace(props: Props) {
             label="Issue"
           />
         </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <RepoPicker repos={query.data.repos} current={repo} />
+          <AddRepoForm defaultOpen={query.data.repos.length === 0} />
+        </div>
       </header>
       {repo === null ? null : <RouteView route={{ ...props.route, repo }} />}
     </div>
