@@ -10,6 +10,9 @@ test("PR の記録から差分を出し、無い PR は Error", async () => {
     branches: { a: { "a.txt": "a\n" } },
   })
 
-  expect(await readPrDiff({ cwd: repo.cwd, prId: pickPr(repo.prs, "a").id })).toContain("+a")
+  const result = await readPrDiff({ cwd: repo.cwd, prId: pickPr(repo.prs, "a").id })
+
+  expect(result instanceof Error ? "" : result.diff).toContain("+a")
+  expect(result instanceof Error ? null : result.generated).toEqual({})
   expect(await readPrDiff({ cwd: repo.cwd, prId: "f".repeat(32) })).toBeInstanceOf(Error)
 })

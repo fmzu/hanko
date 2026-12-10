@@ -15,7 +15,7 @@ const file = {
 test("パス・足した・消した行の数・モードの変更を出し、押すと知らせる", () => {
   const toggled: Array<boolean> = []
   const screen = render(
-    <DiffFileHeader file={file} open={true} onToggle={() => toggled.push(true)} />,
+    <DiffFileHeader file={file} open={true} onToggle={() => toggled.push(true)} note={null} />,
   )
   const button = screen.getByRole("button", { name: /run\.sh/ })
 

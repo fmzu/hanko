@@ -21,14 +21,26 @@ const issue = {
 test("題・ブランチ・頼んだ Issue・変わったファイル・マージできるかを出す", async () => {
   const pr = samplePr({ title: "ボタンを直す", body: "onClick を足した", issueId: "i1", author })
   const row = samplePrRow(pr.id, pr.title)
-  const requests = fakeApi(() => ({ pr, issue, files: ["src/button.tsx"], row }))
+  const diff = [
+    "diff --git a/src/button.tsx b/src/button.tsx",
+    "--- a/src/button.tsx",
+    "+++ b/src/button.tsx",
+    "@@ -1 +1 @@",
+    "-a",
+    "+b",
+  ].join("\n")
+  const requests = fakeApi((request) =>
+    request.path === "/api/prs/diff"
+      ? { diff, generated: {} }
+      : { pr, issue, files: ["src/button.tsx"], row },
+  )
   const screen = renderWithQuery(<PrDetail repo="/r" prId={pr.id} />)
 
   expect(await screen.findByRole("heading", { name: "ボタンを直す" })).toBeTruthy()
   expect(screen.getByText(/feature → main・open・藤・/)).toBeTruthy()
   expect(screen.getByText("ボタンが効かない")).toBeTruthy()
   expect(screen.getByText("onClick を足した")).toBeTruthy()
-  expect(screen.getByText("src/button.tsx")).toBeTruthy()
+  expect(await screen.findByText("src/button.tsx")).toBeTruthy()
   expect(screen.getByText("マージ可")).toBeTruthy()
   expect(screen.getByRole("button", { name: "マージ" }).hasAttribute("disabled")).toBe(false)
   expect(requests[0]).toMatchObject({ path: "/api/prs/detail" })

@@ -26,6 +26,7 @@ test("その1件だけのマージを頼み、マージ済みになっても題�
       mergeable={true}
       isOpen={true}
       summary={null}
+      status={null}
     />,
   )
 
@@ -41,6 +42,7 @@ test("その1件だけのマージを頼み、マージ済みになっても題�
       mergeable={false}
       isOpen={false}
       summary={null}
+      status={null}
     />,
   )
 
@@ -63,6 +65,7 @@ test("マージできないときは押せない", () => {
       mergeable={false}
       isOpen={true}
       summary={null}
+      status={null}
     />,
   )
 
@@ -80,6 +83,7 @@ test("マージ済みの PR ではボタンを出さない", () => {
       mergeable={false}
       isOpen={false}
       summary={null}
+      status={null}
     />,
   )
 
@@ -97,6 +101,7 @@ test("見出しを左に、ボタンを同じ行に出す", () => {
       mergeable={true}
       isOpen={true}
       summary={<h2>ログイン</h2>}
+      status={<span>マージ可</span>}
     />,
   )
   const heading = screen.getByRole("heading", { name: "ログイン" })

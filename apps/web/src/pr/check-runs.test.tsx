@@ -12,7 +12,7 @@ test("確認がまだ無ければ、そう出す", () => {
   expect(screen.getByText("確認はまだ流れていない（serve の見回りを待つ）")).toBeTruthy()
 })
 
-test("コマンドごとの合否を並べ、開いたログだけ読む", async () => {
+test("通らなかった確認は最初からログを開き、通ったものは見出しを押すと開く", async () => {
   const sample = sampleCheckResult()
   const timedOut: CheckRun = {
     name: "e2e",
@@ -24,21 +24,46 @@ test("コマンドごとの合否を並べ、開いたログだけ読む", async
     logFile: "1-e2e.log",
   }
   const check = { ...sample, status: "failed" as const, runs: [...sample.runs, timedOut] }
-  const requests = fakeApi(() => ({ log: "時間切れのログ" }))
+  const requests = fakeApi((request) => ({ log: `ログ ${request.search}` }))
   const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
 
-  expect(screen.getByText("合格")).toBeTruthy()
+  expect(screen.getByLabelText("合格")).toBeTruthy()
   expect(screen.getByText("時間切れ")).toBeTruthy()
-  expect(requests).toEqual([])
+  expect(await screen.findByText(/1-e2e\.log/)).toBeTruthy()
+  expect(requests).toHaveLength(1)
 
-  const e2eLogButton = screen.getAllByRole("button", { name: "ログを開く" })[1]
+  const passedHeader = screen.getAllByRole("button")[0]
 
-  if (e2eLogButton === undefined) {
-    throw new Error("e2e のログを開くボタンが無い")
+  if (passedHeader === undefined) {
+    throw new Error("通った確認の見出しが無い")
   }
 
-  fireEvent.click(e2eLogButton)
+  expect(passedHeader.getAttribute("aria-expanded")).toBe("false")
+  fireEvent.click(passedHeader)
 
-  expect(await screen.findByText("時間切れのログ")).toBeTruthy()
-  expect(requests).toHaveLength(1)
+  await screen.findAllByText(/ログ /)
+  expect(requests).toHaveLength(2)
+  expect(passedHeader.getAttribute("aria-expanded")).toBe("true")
+})
+
+test("名前と種類が同じなら種類を重ねて出さず、目印が無ければ目印の行を出さない", () => {
+  const sample = sampleCheckResult()
+  const run: CheckRun = {
+    name: "test",
+    kind: "test",
+    exitCode: 0,
+    passed: true,
+    timedOut: false,
+    durationMs: 1200,
+    logFile: "0-test.log",
+  }
+  const check = {
+    ...sample,
+    marks: { touchesTests: false, touchesCheckConfig: false, touchesScripts: false },
+    runs: [run],
+  }
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
+
+  expect(screen.getByText("1.2 秒")).toBeTruthy()
+  expect(screen.queryByText(/目印/)).toBeNull()
 })

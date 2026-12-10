@@ -19,7 +19,7 @@ const file: DiffFile = {
 }
 
 test("最初は開いていて、見出しを押すとたたむ", () => {
-  const screen = render(<DiffFileCard file={file} />)
+  const screen = render(<DiffFileCard file={file} defaultOpen={true} note={null} />)
 
   expect(screen.getByText("足した行")).toBeTruthy()
 
@@ -29,7 +29,9 @@ test("最初は開いていて、見出しを押すとたたむ", () => {
 })
 
 test("バイナリのファイルは中身を出さないと書く", () => {
-  const screen = render(<DiffFileCard file={{ ...file, binary: true, hunks: [] }} />)
+  const screen = render(
+    <DiffFileCard file={{ ...file, binary: true, hunks: [] }} defaultOpen={true} note={null} />,
+  )
 
   expect(screen.getByText("バイナリのファイルなので中身は出さない")).toBeTruthy()
   expect(screen.queryByRole("table")).toBeNull()
