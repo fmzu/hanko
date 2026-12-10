@@ -52,21 +52,21 @@ export function PrBoard(props: Props) {
         <StartMergeButton
           repo={props.repo}
           prIds={selected}
-          label={`マージ（${selected.length} 件）`}
+          label={selected.length === 0 ? "マージ" : `マージ（${selected.length} 件）`}
           disabled={false}
           onStarted={(started) => {
             setJob({ id: started, titles: toTitleMap(query.data.prs) })
             setSelected([])
           }}
         />
-        {selected.length === 0 ? (
-          <span className="text-sm text-muted-foreground">
-            マージする PR に、入れたい順にチェックを付けてください
-          </span>
-        ) : null}
-        <Button variant="ghost" size="sm" onClick={() => setAll(!all)}>
-          {all ? "開いている PR だけ出す" : "閉じた・マージ済みも出す"}
-        </Button>
+        <div className="ml-auto flex rounded-md border p-0.5">
+          <Button size="sm" variant={all ? "ghost" : "secondary"} onClick={() => setAll(false)}>
+            開いている
+          </Button>
+          <Button size="sm" variant={all ? "secondary" : "ghost"} onClick={() => setAll(true)}>
+            すべて
+          </Button>
+        </div>
       </div>
       {job === null ? null : <MergeProgress jobId={job.id} titles={job.titles} />}
       {query.data.failures.length === 0 ? null : (

@@ -67,24 +67,24 @@ export function PrDetail(props: Props) {
           }
         />
       </header>
-      <section className="space-y-2 py-4 text-sm">
-        <h3 className="font-semibold">頼んだこと</h3>
-        {detail.issue === null ? (
-          <p className="text-muted-foreground">紐づく Issue は無い</p>
-        ) : (
-          <p className="whitespace-pre-wrap">
-            <span className="font-medium">{detail.issue.title}</span>
-            {"\n"}
-            {detail.issue.body}
-          </p>
-        )}
-        {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
-      </section>
+      {detail.issue === null && detail.pr.body === "" ? null : (
+        <section className="space-y-2 py-4 text-sm">
+          <h3 className="font-semibold">頼んだこと</h3>
+          {detail.issue === null ? null : (
+            <p className="whitespace-pre-wrap">
+              <span className="font-medium">{detail.issue.title}</span>
+              {"\n"}
+              {detail.issue.body}
+            </p>
+          )}
+          {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
+        </section>
+      )}
       <section className="space-y-2 py-4 text-sm">
         {detail.files === null ? (
           <>
             <h3 className="font-semibold">変わったファイル</h3>
-            <p className="text-muted-foreground">出せない（入れ先をまだ受け取っていない）</p>
+            <p className="text-muted-foreground">出せない（入れ先が未受信）</p>
           </>
         ) : (
           <PrDiff

@@ -9,7 +9,7 @@ import { renderWithQuery } from "@/test/render-with-query"
 test("確認がまだ無ければ、そう出す", () => {
   const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={null} />)
 
-  expect(screen.getByText("確認はまだ流れていない（serve の見回りを待つ）")).toBeTruthy()
+  expect(screen.getByText("確認待ち")).toBeTruthy()
 })
 
 test("通らなかった確認は最初からログを開き、通ったものは見出しを押すと開く", async () => {
