@@ -4,17 +4,17 @@ import { AddRepoForm } from "@/repo/add-repo-form"
 import { fakeApi } from "@/test/fake-api"
 import { renderWithQuery } from "@/test/render-with-query"
 
-test("入れたパスを登録し、登録したリポジトリの PR の一覧を開く", async () => {
+test("入れたパスを登録し、入力欄を閉じて、登録したリポジトリの PR の一覧を開く", async () => {
   window.location.hash = ""
 
   const requests = fakeApi(() => ({ path: "/work/app" }))
-  const screen = renderWithQuery(<AddRepoForm />)
-  const input = screen.getByPlaceholderText("足すリポジトリのフォルダのパス")
+  const screen = renderWithQuery(<AddRepoForm defaultOpen={true} />)
+  const input = screen.getByLabelText("足すリポジトリのフォルダのパス")
 
-  expect(screen.getByRole("button", { name: "登録" }).hasAttribute("disabled")).toBe(true)
+  expect(screen.getByRole("button", { name: "追加" }).hasAttribute("disabled")).toBe(true)
 
   fireEvent.change(input, { target: { value: "/work/app" } })
-  fireEvent.click(screen.getByRole("button", { name: "登録" }))
+  fireEvent.click(screen.getByRole("button", { name: "追加" }))
 
   await waitFor(() => expect(window.location.hash).toBe("#/prs?repo=%2Fwork%2Fapp"))
   expect(requests[0]).toMatchObject({
@@ -22,18 +22,30 @@ test("入れたパスを登録し、登録したリポジトリの PR の一覧�
     path: "/api/repos",
     body: { path: "/work/app" },
   })
-  expect(input.getAttribute("value")).toBe("")
+  expect(screen.queryByLabelText("足すリポジトリのフォルダのパス")).toBeNull()
 })
 
 test("登録できなければ理由を出す", async () => {
   fakeApi(() => null)
 
-  const screen = renderWithQuery(<AddRepoForm />)
+  const screen = renderWithQuery(<AddRepoForm defaultOpen={true} />)
 
-  fireEvent.change(screen.getByPlaceholderText("足すリポジトリのフォルダのパス"), {
+  fireEvent.change(screen.getByLabelText("足すリポジトリのフォルダのパス"), {
     target: { value: "/nothing" },
   })
-  fireEvent.click(screen.getByRole("button", { name: "登録" }))
+  fireEvent.click(screen.getByRole("button", { name: "追加" }))
 
   expect(await screen.findByText("見つからない")).toBeTruthy()
+})
+
+test("ふだんは「＋ リポジトリ」だけ出し、押すと入力欄を開き、やめると閉じる", () => {
+  fakeApi(() => null)
+  const screen = renderWithQuery(<AddRepoForm defaultOpen={false} />)
+
+  expect(screen.queryByLabelText("足すリポジトリのフォルダのパス")).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "リポジトリ" }))
+  expect(screen.getByLabelText("足すリポジトリのフォルダのパス")).toBeTruthy()
+
+  fireEvent.click(screen.getByRole("button", { name: "やめる" }))
+  expect(screen.queryByLabelText("足すリポジトリのフォルダのパス")).toBeNull()
 })

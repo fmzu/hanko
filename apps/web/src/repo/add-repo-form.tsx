@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { PlusIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 import { apiClient } from "@/api-client"
 import { Button } from "@/components/ui/button"
@@ -8,9 +9,20 @@ import { readErrorMessage } from "@/shell/read-error-message"
 
 const reposEndpoint = apiClient.api.repos
 
-/** フォルダのパスを入れてリポジトリを登録する（登録したら、そのリポジトリを開く） */
-export function AddRepoForm() {
+type Props = {
+  /** 最初から入力欄を開いておくか（リポジトリが1つも無いとき） */
+  defaultOpen: boolean
+}
+
+/**
+ * 「＋ リポジトリ」を押すと入力欄が開き、フォルダのパスを入れてリポジトリを登録する（登録したら、そのリポジトリを開く）。
+ * ふだんは使わないので、押すまでは入力欄を出さない
+ */
+export function AddRepoForm(props: Props) {
   const queryClient = useQueryClient()
+  const openState = useState(props.defaultOpen)
+  const open = openState[0]
+  const setOpen = openState[1]
   const pathState = useState("")
   const path = pathState[0]
   const setPath = pathState[1]
@@ -22,10 +34,20 @@ export function AddRepoForm() {
     },
     onSuccess: async (added) => {
       setPath("")
+      setOpen(false)
       await queryClient.invalidateQueries({ queryKey: [reposEndpoint.$path()] })
       goTo({ repo: added.path, view: "prs", id: null })
     },
   })
+
+  if (!open) {
+    return (
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        <PlusIcon aria-hidden="true" />
+        リポジトリ
+      </Button>
+    )
+  }
 
   return (
     <form
@@ -37,12 +59,23 @@ export function AddRepoForm() {
     >
       <Input
         className="w-72"
-        placeholder="足すリポジトリのフォルダのパス"
+        placeholder="/Users/you/projects/app"
+        aria-label="足すリポジトリのフォルダのパス"
+        autoFocus
         value={path}
         onChange={(event) => setPath(event.target.value)}
       />
       <Button type="submit" variant="outline" disabled={path === "" || mutation.isPending}>
-        登録
+        追加
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="やめる"
+        onClick={() => setOpen(false)}
+      >
+        <XIcon aria-hidden="true" />
       </Button>
       {mutation.error === null ? null : (
         <span className="text-sm text-destructive">{mutation.error.message}</span>
