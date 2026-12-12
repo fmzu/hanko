@@ -3,7 +3,7 @@ import { getPackageScripts } from "#/check/get-package-scripts"
 import { commitFiles } from "#/test/commit-files"
 import { makeTempRepo } from "#/test/make-temp-repo"
 
-test("scripts を比べられる文字列にする。無い・読めなければ null", async () => {
+test("scripts を比べられる文字列にする。ファイルが無ければ scripts が無いのと同じ、読めなければ null", async () => {
   const cwd = await makeTempRepo()
   const commit = await commitFiles(cwd, {
     "package.json": JSON.stringify({ scripts: { test: "bun test" } }),
@@ -16,5 +16,5 @@ test("scripts を比べられる文字列にする。無い・読めなければ
   )
   expect(await getPackageScripts({ cwd, commit, path: "none/package.json" })).toBe("null")
   expect(await getPackageScripts({ cwd, commit, path: "broken/package.json" })).toBeNull()
-  expect(await getPackageScripts({ cwd, commit, path: "missing/package.json" })).toBeNull()
+  expect(await getPackageScripts({ cwd, commit, path: "missing/package.json" })).toBe("null")
 })

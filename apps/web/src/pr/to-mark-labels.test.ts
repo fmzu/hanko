@@ -5,5 +5,5 @@ test("触ったものの目印だけ並べ、判定できなければそう出�
   expect(toMarkLabels(null)).toEqual(["目印を判定できなかった"])
   expect(
     toMarkLabels({ touchesTests: true, touchesCheckConfig: false, touchesScripts: true }),
-  ).toEqual(["テスト変更", "スクリプト変更"])
+  ).toEqual(["テスト書きかえ", "スクリプト変更"])
 })
