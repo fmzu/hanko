@@ -7,7 +7,10 @@ type Props = {
   path: string
 }
 
-/** あるコミットの package.json の scripts を、比べられる文字列にする。ファイルが無い・読めなければ null */
+/**
+ * あるコミットの package.json の scripts を、比べられる文字列にする。
+ * ファイルが無ければ scripts も無いのと同じに扱う（scripts の無い package.json を足しただけで変わったことにしない）。読めなければ null
+ */
 export async function getPackageScripts(props: Props): Promise<string | null> {
   const output = await runGit({
     cwd: props.cwd,
@@ -16,7 +19,7 @@ export async function getPackageScripts(props: Props): Promise<string | null> {
   })
 
   if (output.exitCode !== 0) {
-    return null
+    return JSON.stringify(null)
   }
 
   const json = parseJson(output.stdout)

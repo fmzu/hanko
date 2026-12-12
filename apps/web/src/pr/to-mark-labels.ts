@@ -7,7 +7,7 @@ export function toMarkLabels(marks: CheckMarks | null): ReadonlyArray<string> {
   }
 
   const labels: ReadonlyArray<[boolean, string]> = [
-    [marks.touchesTests, "テスト変更"],
+    [marks.touchesTests, "テスト書きかえ"],
     [marks.touchesCheckConfig, "設定変更"],
     [marks.touchesScripts, "スクリプト変更"],
   ]

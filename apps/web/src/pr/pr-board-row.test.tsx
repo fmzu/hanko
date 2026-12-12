@@ -49,7 +49,7 @@ test("マージできない PR はチェックできず、理由と目印を出�
 
   expect(screen.getByRole("checkbox", { name: "検索 を選ぶ" }).hasAttribute("disabled")).toBe(true)
   expect(screen.getByText("衝突").getAttribute("title")).toBe("入れ先と衝突する: x.txt")
-  expect(screen.getByText("テスト変更")).toBeTruthy()
+  expect(screen.getByText("テスト書きかえ")).toBeTruthy()
 })
 
 test("開いていない PR は状態を添える", () => {
