@@ -96,7 +96,12 @@ export function PrDetail(props: Props) {
           />
         )}
       </section>
-      <CheckRuns repo={props.repo} prId={props.prId} check={detail.row.check} />
+      <CheckRuns
+        repo={props.repo}
+        prId={props.prId}
+        check={detail.row.check}
+        pending={detail.row.problems.some((problem) => problem.kind === "waiting")}
+      />
       <PrTalk pr={detail.pr} />
     </article>
   )

@@ -42,7 +42,7 @@ export function AddRepoForm(props: Props) {
 
   if (!open) {
     return (
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <PlusIcon aria-hidden="true" />
         リポジトリ
       </Button>

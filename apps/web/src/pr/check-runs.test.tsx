@@ -7,9 +7,9 @@ import { fakeApi } from "@/test/fake-api"
 import { renderWithQuery } from "@/test/render-with-query"
 
 test("確認がまだ無ければ、そう出す", () => {
-  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={null} />)
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={null} pending={true} />)
 
-  expect(screen.getByText("確認待ち")).toBeTruthy()
+  expect(screen.getByLabelText("確認待ち")).toBeTruthy()
 })
 
 test("通らなかった確認は最初からログを開き、通ったものは見出しを押すと開く", async () => {
@@ -25,7 +25,7 @@ test("通らなかった確認は最初からログを開き、通ったもの�
   }
   const check = { ...sample, status: "failed" as const, runs: [...sample.runs, timedOut] }
   const requests = fakeApi((request) => ({ log: `ログ ${request.search}` }))
-  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} pending={false} />)
 
   expect(screen.getByLabelText("合格")).toBeTruthy()
   expect(screen.getByText("時間切れ")).toBeTruthy()
@@ -62,8 +62,16 @@ test("名前と種類が同じなら種類を重ねて出さず、目印が無�
     marks: { touchesTests: false, touchesCheckConfig: false, touchesScripts: false },
     runs: [run],
   }
-  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} />)
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} pending={false} />)
 
   expect(screen.getByText("1.2 秒")).toBeTruthy()
   expect(screen.queryByText(/目印/)).toBeNull()
+})
+
+test("確認を待っている間は、回るアイコンを出し、残っている結果を灰色にする", () => {
+  const check = sampleCheckResult()
+  const screen = renderWithQuery(<CheckRuns repo="/r" prId="a1" check={check} pending={true} />)
+
+  expect(screen.getByLabelText("確認待ち")).toBeTruthy()
+  expect(screen.getByLabelText("合格").closest(".opacity-50")).not.toBeNull()
 })
