@@ -8,7 +8,7 @@ type Props = {
   remote: string
 }
 
-const maxAttempts = 5
+const maxAttempts = 8
 
 /**
  * 手元の hanko の記録を置き場へ送る。先を越された・置き場のロックが取れなかったために断られた ref があれば、
@@ -27,7 +27,7 @@ export async function pushWithRetry(props: Props): Promise<PushResult | Error> {
       return { rejectedRefs: rejected }
     }
 
-    await Bun.sleep(Math.random() * 100 * attempt)
+    await Bun.sleep(Math.random() * 150 * attempt)
 
     const pulled = await pullHanko(props)
 
