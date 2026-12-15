@@ -23,9 +23,21 @@ test("題・状態・本文・コメントを出し、本文が空ならそう�
 
   expect(await screen.findByRole("heading", { name: "ボタンが効かない" })).toBeTruthy()
   expect(screen.getByText(/開いている・藤・/)).toBeTruthy()
-  expect(screen.getByText("（本文なし）")).toBeTruthy()
+  expect(screen.getByText("本文なし")).toBeTruthy()
   expect(screen.getByText("見てみる")).toBeTruthy()
+  expect(screen.getByRole("link", { name: "Issue 一覧" }).getAttribute("href")).toBe(
+    "#/issues?repo=%2Fr",
+  )
   expect(requests[0]).toMatchObject({ path: "/api/issues/detail" })
+})
+
+test("本文とコメントを Markdown の形で出す", async () => {
+  const comments = [{ ...issue.comments[0], body: "- `x` を見る" }]
+  fakeApi(() => ({ issue: { ...issue, body: "## 困っていること", comments } }))
+  const screen = renderWithQuery(<IssueDetail repo="/r" issueId="i1" />)
+
+  expect(await screen.findByRole("heading", { name: "困っていること" })).toBeTruthy()
+  expect(screen.getByText("x").tagName).toBe("CODE")
 })
 
 test("読めなければ、外の区切りに理由を出させる", async () => {

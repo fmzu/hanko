@@ -1,6 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { apiClient } from "@/api-client"
 import { Card } from "@/components/ui/card"
+import { MarkdownText } from "@/markdown/markdown-text"
+import { toRouteHash } from "@/route/to-route-hash"
+import { BackLink } from "@/shell/back-link"
 import { formatTime } from "@/shell/format-time"
 import { readErrorMessage } from "@/shell/read-error-message"
 
@@ -25,7 +28,10 @@ export function IssueDetail(props: Props) {
 
   return (
     <article className="space-y-4">
-      <header>
+      <header className="space-y-3">
+        <BackLink href={toRouteHash({ repo: props.repo, view: "issues", id: null })}>
+          Issue 一覧
+        </BackLink>
         <h2 className="text-xl font-semibold">{issue.title}</h2>
         <p className="text-sm text-muted-foreground">
           {issue.isClosed ? "閉じた" : "開いている"}・{issue.author.name}・
@@ -33,9 +39,13 @@ export function IssueDetail(props: Props) {
         </p>
       </header>
       <Card className="gap-0 p-0">
-        <p className="p-4 text-sm whitespace-pre-wrap">
-          {issue.body === "" ? "（本文なし）" : issue.body}
-        </p>
+        <div className="p-4 text-sm">
+          {issue.body === "" ? (
+            <p className="text-muted-foreground">本文なし</p>
+          ) : (
+            <MarkdownText text={issue.body} />
+          )}
+        </div>
       </Card>
       {issue.comments.map((comment) => (
         <Card key={comment.id} className="gap-0 p-0">
@@ -43,7 +53,7 @@ export function IssueDetail(props: Props) {
             <p className="text-xs text-muted-foreground">
               {comment.author.name}・{formatTime(comment.at)}
             </p>
-            <p className="whitespace-pre-wrap">{comment.body}</p>
+            <MarkdownText text={comment.body} />
           </div>
         </Card>
       ))}

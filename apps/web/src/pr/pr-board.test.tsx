@@ -34,7 +34,7 @@ function boardApi(merged: { done: boolean }) {
   })
 }
 
-test("チェックを付けた順にマージを頼み、終わったら題名つきで結果を出して一覧を読み直す", async () => {
+test("チェックを付けた順にマージを頼み、全部入ったらボタンを「マージした」にして一覧を読み直す", async () => {
   const requests = boardApi({ done: false })
   const screen = renderWithQuery(<PrBoard repo="/r" />)
 
@@ -42,11 +42,9 @@ test("チェックを付けた順にマージを頼み、終わったら題名�
   fireEvent.click(screen.getByRole("checkbox", { name: "ログイン を選ぶ" }))
   fireEvent.click(screen.getByRole("button", { name: "マージ（2 件）" }))
 
-  await screen.findByText("まとめてマージが終わった")
+  expect(await screen.findByRole("button", { name: "マージした" })).toBeTruthy()
   const posted = requests.find((request) => request.method === "POST")
   expect(posted?.body).toEqual({ repo: "/r", prIds: ["b2", "a1"] })
-  expect(await screen.findByText(/1\. 検索: 入った/)).toBeTruthy()
-  expect(screen.getByText(/2\. ログイン: 入った/)).toBeTruthy()
   await waitFor(() => expect(screen.queryByRole("link", { name: "検索" })).toBeNull())
 })
 
