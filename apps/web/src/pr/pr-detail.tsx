@@ -103,7 +103,7 @@ export function PrDetail(props: Props) {
         ) : (
           <PrDiff
             repo={props.repo}
-            prId={props.prId}
+            prId={detail.pr.id}
             headSha={detail.row.headSha}
             heading={<h3 className="font-semibold">変わったファイル</h3>}
           />
@@ -111,7 +111,7 @@ export function PrDetail(props: Props) {
       </section>
       <CheckRuns
         repo={props.repo}
-        prId={props.prId}
+        prId={detail.pr.id}
         check={detail.row.check}
         pending={detail.row.problems.some((problem) => problem.kind === "waiting")}
       />

@@ -5,6 +5,7 @@ import type { Pr } from "@hanko/core/pr/types"
 import { getSyncRemote } from "@hanko/core/sync/get-sync-remote"
 import { readLinkedIssue } from "#/read-linked-issue"
 import { readPrRow } from "#/read-pr-row"
+import { resolveEntityId } from "#/resolve-entity-id"
 import type { PrRow } from "#/types"
 
 type Props = {
@@ -13,7 +14,7 @@ type Props = {
 }
 
 /**
- * PR の詳細（PR・頼んだ Issue・変わったファイル・一覧と同じ判定）。変わったファイルは、受け取り済みの入れ先と分かれたところから
+ * PR の詳細（PR・頼んだ Issue・変わったファイル・一覧と同じ判定）。prId は頭の4文字以上でよい。変わったファイルは、受け取り済みの入れ先と分かれたところから
  * 記録された head まで（入れ先が置き場から消えているなどで出せなければ null）。紐づく Issue が読めなければ null。
  */
 export async function readPrDetail(
@@ -21,7 +22,13 @@ export async function readPrDetail(
 ): Promise<
   { pr: Pr; issue: Issue | null; files: ReadonlyArray<string> | null; row: PrRow } | Error
 > {
-  const pr = (await getPr(props)) ?? new Error(`PR が見つからない: ${props.prId}`)
+  const prId = await resolveEntityId({ cwd: props.cwd, folder: "prs", text: props.prId })
+
+  if (prId instanceof Error) {
+    return prId
+  }
+
+  const pr = (await getPr({ cwd: props.cwd, prId })) ?? new Error(`PR が見つからない: ${prId}`)
 
   if (pr instanceof Error) {
     return pr
