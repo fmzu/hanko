@@ -21,6 +21,8 @@ type Props = {
   /** PR の id → 題名。止まった PR の名前を出すのに使う（入った PR は一覧から消えるので、始めたときに覚える） */
   titles: Record<string, string>
   onStarted: () => void
+  /** まだマージを始めていなければ何も出さない（マージ済みの PR の詳細。始めたマージの結果と注意は出し続ける） */
+  hiddenUntilStarted: boolean
 }
 
 type Started = {
@@ -63,6 +65,10 @@ export function MergeButton(props: Props) {
   const shown = started !== null && !isReselected(started.prIds, props.prIds) ? started : null
   const notes = finished === null || shown === null ? [] : toMergeNotes(finished, shown.titles)
   const errors = [mutation.error, job.error].filter((error) => error !== null)
+
+  if (props.hiddenUntilStarted && started === null && !mutation.isPending) {
+    return null
+  }
 
   return (
     <div className="flex items-center gap-2">

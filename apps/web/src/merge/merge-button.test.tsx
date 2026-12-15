@@ -36,6 +36,7 @@ test("選んだ順のまま頼み、走っている間は「マージ中」、�
       disabled={false}
       titles={{}}
       onStarted={() => started.push("started")}
+      hiddenUntilStarted={false}
     />,
   )
 
@@ -60,6 +61,7 @@ test("止まった PR があれば、ボタンを元に戻し、隣に題名と�
       disabled={false}
       titles={{ a1: "ログイン" }}
       onStarted={() => null}
+      hiddenUntilStarted={false}
     />,
   )
 
@@ -80,6 +82,7 @@ test("断られたら理由を出し、始まったことにしない", async ()
       disabled={false}
       titles={{}}
       onStarted={() => started.push("started")}
+      hiddenUntilStarted={false}
     />,
   )
 
@@ -98,8 +101,25 @@ test("disabled なら、選んだ PR があっても押せない", () => {
       disabled={true}
       titles={{}}
       onStarted={() => null}
+      hiddenUntilStarted={false}
     />,
   )
 
   expect(screen.getByRole("button", { name: "マージ" }).hasAttribute("disabled")).toBe(true)
+})
+
+test("hiddenUntilStarted なら、始めるまでは何も出さない", () => {
+  const screen = renderWithQuery(
+    <MergeButton
+      repo="/r"
+      prIds={["a1"]}
+      label="マージ"
+      disabled={true}
+      titles={{}}
+      onStarted={() => null}
+      hiddenUntilStarted={true}
+    />,
+  )
+
+  expect(screen.queryByRole("button")).toBeNull()
 })

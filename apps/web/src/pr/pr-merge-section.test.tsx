@@ -4,7 +4,7 @@ import { PrMergeSection } from "@/pr/pr-merge-section"
 import { fakeApi } from "@/test/fake-api"
 import { renderWithQuery } from "@/test/render-with-query"
 
-test("その1件だけのマージを頼み、入ったらボタンを「マージした」にし、マージ済みになったらボタンを消す", async () => {
+test("その1件だけのマージを頼み、入ったらボタンを「マージした」にし、マージ済みになっても出し続ける", async () => {
   const requests = fakeApi((request) => {
     if (request.path === "/api/merges" && request.method === "POST") {
       return { job: { id: "job1" } }
@@ -46,7 +46,7 @@ test("その1件だけのマージを頼み、入ったらボタンを「マー�
     />,
   )
 
-  expect(screen.queryByRole("button")).toBeNull()
+  expect(screen.getByRole("button", { name: "マージした" })).toBeTruthy()
   expect(requests.find((request) => request.method === "POST")?.body).toEqual({
     repo: "/r",
     prIds: ["a1"],

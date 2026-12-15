@@ -46,6 +46,7 @@ export function PrBoard(props: Props) {
           disabled={false}
           titles={toTitleMap(query.data.prs)}
           onStarted={() => setSelected([])}
+          hiddenUntilStarted={false}
         />
         <div className="ml-auto flex rounded-md border p-0.5">
           <Button size="sm" variant={all ? "ghost" : "secondary"} onClick={() => setAll(false)}>
