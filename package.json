@@ -16,6 +16,6 @@
     "compile": "bun apps/cli/scripts/compile.ts"
   },
   "devDependencies": {
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.9.0"
   }
 }
