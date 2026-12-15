@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { apiClient } from "@/api-client"
+import { MarkdownText } from "@/markdown/markdown-text"
 import { CheckRuns } from "@/pr/check-runs"
 import { PrDiff } from "@/pr/pr-diff"
 import { PrMergeSection } from "@/pr/pr-merge-section"
@@ -7,6 +8,8 @@ import { PrTalk } from "@/pr/pr-talk"
 import { StatusTag } from "@/pr/status-tag"
 import { toDetailProblems } from "@/pr/to-detail-problems"
 import { toStatusTags } from "@/pr/to-status-tags"
+import { toRouteHash } from "@/route/to-route-hash"
+import { BackLink } from "@/shell/back-link"
 import { formatTime } from "@/shell/format-time"
 import { readErrorMessage } from "@/shell/read-error-message"
 
@@ -18,7 +21,7 @@ type Props = {
 }
 
 /**
- * PR の詳細。頼んだこと（Issue）・変わったファイルと差分・確認の結果とログ・レビューとコメント。
+ * PR の詳細。頼んだこと（Issue）・AI の説明（PR の本文）・変わったファイルと差分・確認の結果とログ・レビューとコメント。
  * 開いている PR は、ここからもマージできる
  */
 export function PrDetail(props: Props) {
@@ -35,7 +38,8 @@ export function PrDetail(props: Props) {
 
   return (
     <article className="divide-y">
-      <header className="pb-4">
+      <header className="space-y-3 pb-4">
+        <BackLink href={toRouteHash({ repo: props.repo, view: "prs", id: null })}>PR 一覧</BackLink>
         <PrMergeSection
           repo={props.repo}
           prId={detail.pr.id}
@@ -68,17 +72,26 @@ export function PrDetail(props: Props) {
           }
         />
       </header>
-      {detail.issue === null && detail.pr.body === "" ? null : (
+      {detail.issue === null ? null : (
         <section className="space-y-2 py-4 text-sm">
           <h3 className="font-semibold">頼んだこと</h3>
-          {detail.issue === null ? null : (
-            <p className="whitespace-pre-wrap">
-              <span className="font-medium">{detail.issue.title}</span>
-              {"\n"}
-              {detail.issue.body}
-            </p>
-          )}
-          {detail.pr.body === "" ? null : <p className="whitespace-pre-wrap">{detail.pr.body}</p>}
+          <div className="space-y-2 rounded-md border p-4">
+            <a
+              className="block font-semibold hover:underline"
+              href={toRouteHash({ repo: props.repo, view: "issue", id: detail.issue.id })}
+            >
+              {detail.issue.title}
+            </a>
+            {detail.issue.body === "" ? null : <MarkdownText text={detail.issue.body} />}
+          </div>
+        </section>
+      )}
+      {detail.pr.body === "" ? null : (
+        <section className="space-y-2 py-4 text-sm">
+          <h3 className="font-semibold">AI の説明</h3>
+          <div className="rounded-md border p-4">
+            <MarkdownText text={detail.pr.body} />
+          </div>
         </section>
       )}
       <section className="space-y-2 py-4 text-sm">
@@ -90,7 +103,7 @@ export function PrDetail(props: Props) {
         ) : (
           <PrDiff
             repo={props.repo}
-            prId={props.prId}
+            prId={detail.pr.id}
             headSha={detail.row.headSha}
             heading={<h3 className="font-semibold">変わったファイル</h3>}
           />
@@ -98,7 +111,7 @@ export function PrDetail(props: Props) {
       </section>
       <CheckRuns
         repo={props.repo}
-        prId={props.prId}
+        prId={detail.pr.id}
         check={detail.row.check}
         pending={detail.row.problems.some((problem) => problem.kind === "waiting")}
       />

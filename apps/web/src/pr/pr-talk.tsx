@@ -1,4 +1,5 @@
 import type { Pr } from "@hanko/core/pr/types"
+import { MarkdownText } from "@/markdown/markdown-text"
 import { formatTime } from "@/shell/format-time"
 
 type Props = {
@@ -21,7 +22,7 @@ export function PrTalk(props: Props) {
           <p className="text-xs text-muted-foreground">
             {entry.label}・{entry.author.name}・{formatTime(entry.at)}
           </p>
-          <p className="whitespace-pre-wrap">{entry.body}</p>
+          <MarkdownText text={entry.body} />
         </div>
       ))}
     </section>

@@ -10,4 +10,5 @@ test("手元の Issue を読み、無ければ「見つからない」の Error"
 
   expect(await readIssueDetail(cwd, issueId)).toMatchObject({ title: "題" })
   expect(String(await readIssueDetail(cwd, "f".repeat(32)))).toContain("見つからない")
+  expect(await readIssueDetail(cwd, issueId.slice(0, 4))).toMatchObject({ title: "題" })
 })
