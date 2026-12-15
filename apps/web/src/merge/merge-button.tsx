@@ -3,6 +3,7 @@ import { CheckIcon, LoaderCircleIcon } from "lucide-react"
 import { useState } from "react"
 import { apiClient } from "@/api-client"
 import { Button } from "@/components/ui/button"
+import { isReselected } from "@/merge/is-reselected"
 import { toMergeButtonState } from "@/merge/to-merge-button-state"
 import { toMergeNotes } from "@/merge/to-merge-notes"
 import { useMergeJob } from "@/merge/use-merge-job"
@@ -52,11 +53,15 @@ export function MergeButton(props: Props) {
   })
   const state = toMergeButtonState({
     pending: mutation.isPending,
-    started: started === null ? null : { job: job.data ?? null, prIds: started.prIds },
+    started:
+      started === null
+        ? null
+        : { job: job.data ?? null, prIds: started.prIds, failed: job.error !== null },
     prIds: props.prIds,
   })
   const finished = job.data?.status === "done" ? job.data : null
-  const notes = finished === null || started === null ? [] : toMergeNotes(finished, started.titles)
+  const shown = started !== null && !isReselected(started.prIds, props.prIds) ? started : null
+  const notes = finished === null || shown === null ? [] : toMergeNotes(finished, shown.titles)
   const errors = [mutation.error, job.error].filter((error) => error !== null)
 
   return (
@@ -76,8 +81,8 @@ export function MergeButton(props: Props) {
         {state === "merged" ? "マージした" : null}
         {state === "idle" ? props.label : null}
       </Button>
-      {[...errors.map((error) => error.message), ...notes].map((note) => (
-        <span key={note} className="text-sm text-destructive">
+      {[...errors.map((error) => error.message), ...notes].map((note, index) => (
+        <span key={index} className="text-sm text-destructive">
           {note}
         </span>
       ))}

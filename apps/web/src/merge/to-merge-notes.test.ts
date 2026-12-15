@@ -5,7 +5,8 @@ import { toMergeNotes } from "@/merge/to-merge-notes"
 const merged = { prId: "a1", status: "merged" as const, mergeSha: "m", reason: null, warning: null }
 
 function job(outcomes: MergeJob["outcomes"], warnings: ReadonlyArray<string>): MergeJob {
-  return { id: "j", repo: "/r", prIds: ["a1", "b2"], status: "done", outcomes, warnings }
+  const prIds = outcomes.map((outcome) => outcome.prId)
+  return { id: "j", repo: "/r", prIds, status: "done", outcomes, warnings }
 }
 
 test("全部そのまま入ったら何も出さない", () => {
@@ -31,4 +32,10 @@ test("入ったが注意があるものと、まとめての警告も出す", ()
     "ログイン: 入った: Issue を閉じられなかった",
     "送れなかった",
   ])
+})
+
+test("結果の無いまま終わった PR は「入らなかった」と出す", () => {
+  const cut = { ...job([merged], ["途中で止まった"]), prIds: ["a1", "b2"] }
+
+  expect(toMergeNotes(cut, { b2: "検索" })).toEqual(["検索: 入らなかった", "途中で止まった"])
 })
