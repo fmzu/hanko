@@ -20,12 +20,13 @@ export async function findTaskWorktrees(
   const found: Array<TaskWorktreeEntry> = []
 
   for (const worktree of worktrees.slice(1)) {
-    const issueId =
-      worktree.branch === null
-        ? null
-        : await readBranchConfig({ cwd, branch: worktree.branch, name: "hankoIssue" })
+    if (worktree.branch === null) {
+      continue
+    }
 
-    if (worktree.branch !== null && issueId !== null) {
+    const issueId = await readBranchConfig({ cwd, branch: worktree.branch, name: "hankoIssue" })
+
+    if (issueId !== null) {
       found.push({ directory: worktree.directory, branch: worktree.branch })
     }
   }

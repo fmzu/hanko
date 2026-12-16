@@ -63,3 +63,13 @@ test("開いている PR や、PR がまだ無い worktree は消さない", asy
   expect(await cleanupTaskWorktrees({ cwd: repo.cwd, remote: "origin" })).toEqual([])
   await access(repo.task.directory)
 })
+
+test("今いる worktree は、マージ済みでも消さない", async () => {
+  const repo = await makeTaskRepo()
+  const prId = await openTaskPr(repo)
+
+  await mergePr(repo, prId)
+
+  expect(await cleanupTaskWorktrees({ cwd: repo.task.directory, remote: "origin" })).toEqual([])
+  expect(await access(repo.task.directory)).toBeNull()
+})
