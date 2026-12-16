@@ -24,7 +24,8 @@ export async function runMerge(props: Props): Promise<CliResult> {
     cwd: props.input.cwd,
     purpose: "merge",
     wait: true,
-    onWait: (holder: ProcessLockHolder | null) => props.terminal.write(toLockWaitMessage(holder)),
+    onWait: (holder: ProcessLockHolder | null, path: string) =>
+      props.terminal.write(toLockWaitMessage(holder, path)),
   } as const
   const report = await withProcessLock(lock, () =>
     mergeSelectedPrs({ ...props, cwd: props.input.cwd }),

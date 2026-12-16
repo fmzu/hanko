@@ -1,6 +1,7 @@
 import { hostname } from "node:os"
 import { expect, test } from "bun:test"
-import { readFile } from "node:fs/promises"
+import { mkdir, readFile, utimes, writeFile } from "node:fs/promises"
+import { dirname } from "node:path"
 import { getProcessLockPath } from "#/lock/get-process-lock-path"
 import { ProcessLockBusyError } from "#/lock/process-lock-busy-error"
 import { takeProcessLock } from "#/lock/take-process-lock"
@@ -58,4 +59,24 @@ test("別の PC の鍵は、pid が居なくても消さない", async () => {
 
   expect(await takeProcessLock({ path, purpose: "patrol" })).toBeInstanceOf(ProcessLockBusyError)
   expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({ purpose: "merge" })
+})
+
+test("中身の無い鍵は、作られてすぐなら取れず、時間がたっていれば消して取り直す", async () => {
+  const cwd = await makeTempRepo()
+  const path = await getProcessLockPath(cwd)
+
+  if (path instanceof Error) {
+    throw path
+  }
+
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, "")
+
+  expect(await takeProcessLock({ path, purpose: "merge" })).toBeInstanceOf(ProcessLockBusyError)
+
+  const old = new Date(Date.now() - 60_000)
+
+  await utimes(path, old, old)
+
+  expect(await takeProcessLock({ path, purpose: "merge" })).toBe(true)
 })

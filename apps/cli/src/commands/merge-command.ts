@@ -37,8 +37,6 @@ export async function mergeCommand(input: CliInput): Promise<CliResult> {
   }
 
   if (!confirmMerge(terminal, candidates)) {
-    terminal.write("やめた\n")
-
     return toMergeResult(input.options, { outcomes: [], warnings: [] })
   }
 

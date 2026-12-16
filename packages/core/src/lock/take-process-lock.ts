@@ -1,7 +1,7 @@
 import { mkdir, rm } from "node:fs/promises"
 import { dirname } from "node:path"
 import { createProcessLockFile } from "#/lock/create-process-lock-file"
-import { isStaleProcessLock } from "#/lock/is-stale-process-lock"
+import { isRemovableProcessLock } from "#/lock/is-removable-process-lock"
 import { ProcessLockBusyError } from "#/lock/process-lock-busy-error"
 import { readProcessLockHolder } from "#/lock/read-process-lock-holder"
 import type { ProcessLockPurpose } from "#/lock/types"
@@ -12,11 +12,17 @@ type Props = {
 }
 
 /**
- * 鍵を1回だけ取りにいく。ほかが持っていれば ProcessLockBusyError。持ち主が死んで残った古い鍵は消して取り直す
- * （プロセスが途中で止められても、次から永久に取れなくならないように）。
+ * 鍵を1回だけ取りにいく。ほかが持っていれば ProcessLockBusyError。持ち主が死んで残った古い鍵と、
+ * 中身が読めないまま時間がたった鍵は消して取り直す（プロセスが途中で止められても、次から永久に取れなくならないように）。
  */
 export async function takeProcessLock(props: Props): Promise<true | ProcessLockBusyError | Error> {
-  await mkdir(dirname(props.path), { recursive: true })
+  const made = await mkdir(dirname(props.path), { recursive: true }).catch((error: unknown) =>
+    error instanceof Error ? error : new Error(String(error)),
+  )
+
+  if (made instanceof Error) {
+    return made
+  }
 
   const created = await createProcessLockFile(props)
 
@@ -26,11 +32,11 @@ export async function takeProcessLock(props: Props): Promise<true | ProcessLockB
 
   const holder = await readProcessLockHolder(props.path)
 
-  if (holder === null || !isStaleProcessLock(holder)) {
+  if (!(await isRemovableProcessLock(props.path, holder))) {
     return new ProcessLockBusyError(holder)
   }
 
-  await rm(props.path, { force: true })
+  await rm(props.path, { force: true }).catch(() => null)
 
   return takeProcessLock(props)
 }

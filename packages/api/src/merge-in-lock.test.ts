@@ -6,6 +6,7 @@ import { makeMergeRepo } from "@hanko/core/test/make-merge-repo"
 import { writeProcessLockFile } from "@hanko/core/test/write-process-lock-file"
 import { makeTempRepo } from "@hanko/core/test/make-temp-repo"
 import { pickPr } from "@hanko/core/test/pick-pr"
+import { serveRepo } from "@hanko/core/serve/serve-repo"
 import { mergeInLock } from "#/merge-in-lock"
 import { addMergeJob } from "#/test/add-merge-job"
 import { makeApiContext } from "#/test/make-api-context"
@@ -67,7 +68,7 @@ test("思わぬ例外で止まったら Error にする", async () => {
   expect(String(report)).toContain("マージの途中で止まった: Error: 読めない")
 })
 
-test("別のプロセスがマージの鍵を持っている間は待ち、空いたらマージする", async () => {
+test("別のプロセスが鍵を持っている間は待ち（同じ serve の見回りは止めない）、空いたらマージする", async () => {
   const repo = await makeMergeRepo({
     testScript: "process.exit(0)",
     mainFiles: {},
@@ -86,6 +87,7 @@ test("別のプロセスがマージの鍵を持っている間は待ち、空�
   await Bun.sleep(1500)
 
   expect(context.jobs.get(job.id)?.outcomes).toHaveLength(0)
+  expect(await serveRepo({ locks: context.locks, repo: repo.cwd })).toBeInstanceOf(Error)
 
   await rm(path)
 

@@ -1,5 +1,5 @@
 import { hostname } from "node:os"
-import { open } from "node:fs/promises"
+import { open, rm } from "node:fs/promises"
 import type { ProcessLockHolder, ProcessLockPurpose } from "#/lock/types"
 
 type Props = {
@@ -10,6 +10,7 @@ type Props = {
 /**
  * 鍵のファイルを排他的に作り、自分の情報を書く。すでにあれば "exists"（ほかの誰かが持っている）。
  * 作ると同時に取り合いが決まるので、2つのプロセスが同時に取ることは無い。
+ * 書けなかったときは作ったファイルを消す（中身の無い鍵が残ると、誰も取れなくなるため）。
  */
 export async function createProcessLockFile(props: Props): Promise<true | "exists" | Error> {
   const handle = await open(props.path, "wx").catch((error: unknown) =>
@@ -27,13 +28,16 @@ export async function createProcessLockFile(props: Props): Promise<true | "exist
     startedAt: new Date().toISOString(),
   }
 
-  try {
-    await handle.writeFile(JSON.stringify(holder))
+  const written = await handle
+    .writeFile(JSON.stringify(holder))
+    .then(() => true as const)
+    .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))))
 
-    return true
-  } catch (error) {
-    return error instanceof Error ? error : new Error(String(error))
-  } finally {
-    await handle.close()
+  await handle.close().catch(() => null)
+
+  if (written instanceof Error) {
+    await rm(props.path, { force: true }).catch(() => null)
   }
+
+  return written
 }

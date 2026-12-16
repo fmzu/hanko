@@ -1,5 +1,5 @@
-import { rm } from "node:fs/promises"
 import { getProcessLockPath } from "#/lock/get-process-lock-path"
+import { releaseProcessLock } from "#/lock/release-process-lock"
 import { waitProcessLock } from "#/lock/wait-process-lock"
 import type { ProcessLockHolder, ProcessLockPurpose } from "#/lock/types"
 
@@ -8,8 +8,8 @@ type Props = {
   purpose: ProcessLockPurpose
   /** true なら、ほかが持っている間は取れるまで待つ。false なら待たずに ProcessLockBusyError を返す */
   wait: boolean
-  /** 待ち始めに1回だけ、持っている相手を知らせる（中身が読めなければ null） */
-  onWait: (holder: ProcessLockHolder | null) => void
+  /** 待ち始めに1回だけ、持っている相手（中身が読めなければ null）と鍵のファイルの場所を知らせる */
+  onWait: (holder: ProcessLockHolder | null, path: string) => void
 }
 
 /**
@@ -33,6 +33,6 @@ export async function withProcessLock<T>(props: Props, task: () => Promise<T>): 
   try {
     return await task()
   } finally {
-    await rm(path, { force: true })
+    await releaseProcessLock(path, 0)
   }
 }

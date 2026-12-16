@@ -6,7 +6,7 @@ type Props = {
   path: string
   purpose: ProcessLockPurpose
   wait: boolean
-  onWait: (holder: ProcessLockHolder | null) => void
+  onWait: (holder: ProcessLockHolder | null, path: string) => void
   /** 待っていることを、もう知らせたか */
   notified: boolean
 }
@@ -20,7 +20,7 @@ export async function waitProcessLock(props: Props): Promise<true | Error> {
   }
 
   if (!props.notified) {
-    props.onWait(taken.holder)
+    props.onWait(taken.holder, props.path)
   }
 
   await Bun.sleep(1000)

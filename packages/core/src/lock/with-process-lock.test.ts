@@ -1,3 +1,4 @@
+import { join } from "node:path"
 import { hostname } from "node:os"
 import { expect, test } from "bun:test"
 import { access } from "node:fs/promises"
@@ -86,7 +87,7 @@ test("待つ指定なら、待ち始めに1回だけ知らせ、鍵が空いた�
 test("別のプロセスが鍵を持っている間は、待ってから流す", async () => {
   const cwd = await makeTempRepo()
   const script = `
-    import { withProcessLock } from "${new URL("with-process-lock.ts", import.meta.url).pathname}"
+    import { withProcessLock } from ${JSON.stringify(join(import.meta.dir, "with-process-lock.ts"))}
     await withProcessLock({ cwd: ${JSON.stringify(cwd)}, purpose: "patrol", wait: false, onWait: () => {} }, async () => {
       console.log("持った")
       await Bun.sleep(1500)
