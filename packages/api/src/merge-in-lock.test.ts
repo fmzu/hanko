@@ -1,6 +1,10 @@
+import { hostname } from "node:os"
+import { rm } from "node:fs/promises"
 import { expect, test } from "bun:test"
 import { getPr } from "@hanko/core/pr/get-pr"
 import { makeMergeRepo } from "@hanko/core/test/make-merge-repo"
+import { writeProcessLockFile } from "@hanko/core/test/write-process-lock-file"
+import { makeTempRepo } from "@hanko/core/test/make-temp-repo"
 import { pickPr } from "@hanko/core/test/pick-pr"
 import { mergeInLock } from "#/merge-in-lock"
 import { addMergeJob } from "#/test/add-merge-job"
@@ -54,10 +58,36 @@ class BrokenJobs extends Map<string, MergeJob> {
 }
 
 test("思わぬ例外で止まったら Error にする", async () => {
+  const cwd = await makeTempRepo()
   const context = { ...(await makeApiContext([])), jobs: new BrokenJobs() }
-  const job = addMergeJob(context.jobs, "/hanko-test-no-such-folder", ["a".repeat(32)])
+  const job = addMergeJob(context.jobs, cwd, ["a".repeat(32)])
   const report = await mergeInLock({ context, job, author })
 
   expect(report).toBeInstanceOf(Error)
   expect(String(report)).toContain("マージの途中で止まった: Error: 読めない")
+})
+
+test("別のプロセスがマージの鍵を持っている間は待ち、空いたらマージする", async () => {
+  const repo = await makeMergeRepo({
+    testScript: "process.exit(0)",
+    mainFiles: {},
+    branches: { a: { "a.txt": "a" } },
+  })
+  const context = await makeApiContext([repo.cwd])
+  const job = addMergeJob(context.jobs, repo.cwd, [pickPr(repo.prs, "a").id])
+  const path = await writeProcessLockFile(repo.cwd, {
+    pid: process.pid,
+    hostname: hostname(),
+    purpose: "patrol",
+    startedAt: "2026-12-16T00:00:00.000Z",
+  })
+  const merging = mergeInLock({ context, job, author })
+
+  await Bun.sleep(1500)
+
+  expect(context.jobs.get(job.id)?.outcomes).toHaveLength(0)
+
+  await rm(path)
+
+  expect(await merging).toMatchObject({ outcomes: [{ status: "merged" }] })
 })

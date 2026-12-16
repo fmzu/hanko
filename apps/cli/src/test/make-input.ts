@@ -1,4 +1,4 @@
-import type { CliInput, CliOptions } from "@/types"
+import type { CliInput, CliOptions, Terminal } from "@/types"
 
 type Props = {
   cwd: string
@@ -6,8 +6,8 @@ type Props = {
   options: Partial<CliOptions>
 }
 
-/** テスト用に、コマンドへ渡すものを作る。指定しなかった値は付いていない扱い */
-export function makeInput(props: Props, stdin = ""): CliInput {
+/** テスト用に、コマンドへ渡すものを作る。指定しなかった値は付いていない扱い。terminal を渡さなければ端末なし */
+export function makeInput(props: Props, stdin = "", terminal: Terminal | null = null): CliInput {
   const options = {
     json: false,
     title: null,
@@ -34,5 +34,6 @@ export function makeInput(props: Props, stdin = ""): CliInput {
     readStdin: async () => stdin,
     writeLog: () => {},
     loadWebFiles: async () => new Map(),
+    terminal,
   }
 }

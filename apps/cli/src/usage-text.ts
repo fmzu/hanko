@@ -25,6 +25,10 @@ export const usageText = `使い方: hanko <コマンド> [指定]
                                                  worktree の中で打つ。コミットしていない変更があれば出さない
                                                  開いている PR が無ければ PR を出し（題の既定は Issue の題）、あれば送るだけ
                                                  マージ済みの PR の worktree は、serve と次の task start が消す
+  merge [<PR の ID>...]                          人が端末で打ったときだけ、PR をマージする（端末でなければ断る）
+                                                 ID が無ければ、今マージできる PR を一覧で出して番号で選ばせる
+                                                 入れる前に PR と確認の結果を出し、y と答えたときだけ入れる（確かめを飛ばす指定は無い）
+                                                 見回りやほかのマージが終わるまで、待ってから入れる
   serve [--interval <秒>] [--port <番号>] [--once]
                                                  登録した全部のリポジトリを見回り、PR の head に確認（.hanko/checks.json）を流す
                                                  外でマージされた PR はマージ済みにして、紐づく Issue を閉じる

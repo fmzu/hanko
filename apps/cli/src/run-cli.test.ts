@@ -19,6 +19,7 @@ test("AI が CLI だけで Issue を立て、別の PC の AI がコメントし
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
   const shortId = JSON.parse(created.stdout).shortId
@@ -29,6 +30,7 @@ test("AI が CLI だけで Issue を立て、別の PC の AI がコメントし
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
   await runCli({
@@ -37,6 +39,7 @@ test("AI が CLI だけで Issue を立て、別の PC の AI がコメントし
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -46,6 +49,7 @@ test("AI が CLI だけで Issue を立て、別の PC の AI がコメントし
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -58,8 +62,17 @@ test("AI が CLI だけで Issue を立て、別の PC の AI がコメントし
 
 test("--help は使い方を出して 0、知らないコマンドは 1", async () => {
   expect(
-    (await runCli({ cwd: ".", argv: ["--help"], readStdin, writeLog, loadWebFiles, version: null }))
-      .exitCode,
+    (
+      await runCli({
+        cwd: ".",
+        argv: ["--help"],
+        readStdin,
+        writeLog,
+        loadWebFiles,
+        terminal: null,
+        version: null,
+      })
+    ).exitCode,
   ).toBe(0)
   expect(
     (
@@ -69,6 +82,7 @@ test("--help は使い方を出して 0、知らないコマンドは 1", async 
         readStdin,
         writeLog,
         loadWebFiles,
+        terminal: null,
         version: null,
       })
     ).exitCode,
@@ -82,6 +96,7 @@ test("知らない指定は、--json なら JSON で失敗を返す", async () =
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -95,6 +110,7 @@ test("使わない指定は黙って捨てず、失敗にする", async () => {
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -109,6 +125,7 @@ test("コマンドを打たなければ使い方を出して 1", async () => {
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -125,6 +142,7 @@ test("AI が CLI だけで PR を出し、別の PC の AI がレビューを書
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
   const shortId = JSON.parse(created.stdout).shortId
@@ -135,6 +153,7 @@ test("AI が CLI だけで PR を出し、別の PC の AI がレビューを書
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -144,6 +163,7 @@ test("AI が CLI だけで PR を出し、別の PC の AI がレビューを書
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -162,6 +182,7 @@ test("--version は作ったときのコミットを出す。ソースからな�
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: "abc1234",
   })
   const source = await runCli({
@@ -170,6 +191,7 @@ test("--version は作ったときのコミットを出す。ソースからな�
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 
@@ -185,6 +207,7 @@ test("リポジトリの外では、git の生のエラーではなく、どこ�
     readStdin,
     writeLog,
     loadWebFiles,
+    terminal: null,
     version: null,
   })
 

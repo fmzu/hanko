@@ -8,7 +8,7 @@ type Parsed = {
   options: CliOptions
 }
 
-type Context = Pick<CliInput, "cwd" | "readStdin" | "writeLog" | "loadWebFiles">
+type Context = Pick<CliInput, "cwd" | "readStdin" | "writeLog" | "loadWebFiles" | "terminal">
 
 /** 打たれた言葉からコマンドを選び、リポジトリの中で動かしていることを確かめてから動かす */
 export async function runSelectedCommand(parsed: Parsed, context: Context): Promise<CliResult> {
@@ -31,5 +31,6 @@ export async function runSelectedCommand(parsed: Parsed, context: Context): Prom
     readStdin: context.readStdin,
     writeLog: context.writeLog,
     loadWebFiles: context.loadWebFiles,
+    terminal: context.terminal,
   })
 }

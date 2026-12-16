@@ -5,7 +5,7 @@ import { toUsageResult } from "@/to-usage-result"
 import { toVersionResult } from "@/to-version-result"
 import type { CliInput, CliResult } from "@/types"
 
-type Props = Pick<CliInput, "cwd" | "readStdin" | "writeLog" | "loadWebFiles"> & {
+type Props = Pick<CliInput, "cwd" | "readStdin" | "writeLog" | "loadWebFiles" | "terminal"> & {
   argv: ReadonlyArray<string>
   /** 実行ファイルを作ったときのコミット。ソースから動かしているときは null */
   version: string | null

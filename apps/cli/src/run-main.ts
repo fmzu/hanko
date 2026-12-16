@@ -1,4 +1,5 @@
 import type { WebFiles } from "@hanko/api/types"
+import { makeTerminal } from "@/make-terminal"
 import { runCli } from "@/run-cli"
 
 type Props = {
@@ -16,6 +17,7 @@ export async function runMain(props: Props): Promise<void> {
     readStdin: () => Bun.stdin.text(),
     writeLog: (line: string) => process.stderr.write(`${line}\n`),
     loadWebFiles: props.loadWebFiles,
+    terminal: makeTerminal(),
     version: props.version,
   })
 
