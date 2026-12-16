@@ -11,6 +11,8 @@ import { prListCommand } from "@/commands/pr-list-command"
 import { prShowCommand } from "@/commands/pr-show-command"
 import { reviewAddCommand } from "@/commands/review-add-command"
 import { serveCommand } from "@/commands/serve-command"
+import { taskStartCommand } from "@/commands/task-start-command"
+import { taskSubmitCommand } from "@/commands/task-submit-command"
 import type { CommandSpec } from "@/command-spec-type"
 
 /** コマンドの名前（言葉を空白でつないだもの）と、その決まり */
@@ -39,6 +41,18 @@ export const commands: ReadonlyMap<string, CommandSpec> = new Map([
   [
     "review add",
     { run: reviewAddCommand, options: ["verdict", "body", "bodyFile"], positionals: 1 },
+  ],
+  [
+    "task start",
+    {
+      run: taskStartCommand,
+      options: ["title", "body", "bodyFile", "target"],
+      positionals: 0,
+    },
+  ],
+  [
+    "task submit",
+    { run: taskSubmitCommand, options: ["title", "body", "bodyFile"], positionals: 0 },
   ],
   ["serve", { run: serveCommand, options: ["interval", "port", "once"], positionals: 0 }],
 ])
