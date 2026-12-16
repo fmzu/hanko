@@ -1,3 +1,4 @@
+import { join, sep } from "node:path"
 import { expect, test } from "bun:test"
 import { writeFile } from "node:fs/promises"
 import { getCommit } from "@hanko/core/git/get-commit"
@@ -33,7 +34,7 @@ test("Issue を立て、入れ先の先頭から分けたブランチを worktre
     targetBranch: "main",
     branch: `task/${output.shortId}`,
   })
-  expect(output.directory).toContain(`.worktrees/${output.shortId}`)
+  expect(output.directory).toContain(join(".worktrees", output.shortId))
   expect(await getCurrentBranch(output.directory)).toBe(output.branch)
   expect(await getCommit({ cwd: repo.cwd, revision: `refs/heads/${output.branch}` })).toBe(main)
   expect(await readBranchConfig({ cwd: repo.cwd, branch: output.branch, name: "hankoIssue" })).toBe(
@@ -54,7 +55,7 @@ test("人向けの出力に、Issue・ブランチ・作業場所が出る", asy
 
   expect(result.stdout).toContain("作業を始めた: Issue")
   expect(result.stdout).toContain("ブランチ: task/")
-  expect(result.stdout).toContain(".worktrees/")
+  expect(result.stdout).toContain(`.worktrees${sep}`)
 })
 
 test("入れ先が置き場に無ければ、Issue を立てずに失敗する", async () => {

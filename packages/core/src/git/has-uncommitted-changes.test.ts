@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
 import { writeFile } from "node:fs/promises"
 import { join } from "node:path"
+import { gitText } from "#/git/git-text"
 import { hasUncommittedChanges } from "#/git/has-uncommitted-changes"
 import { makeTempRepo } from "#/test/make-temp-repo"
 import { commitFiles } from "#/test/commit-files"
@@ -32,4 +33,13 @@ test("追跡しているファイルを書きかえていても true", async () 
 
 test("git のリポジトリでなければ Error", async () => {
   expect(await hasUncommittedChanges("/")).toBeInstanceOf(Error)
+})
+
+test("追跡していないファイルを出さない設定でも、新しいファイルを書きかけに数える", async () => {
+  const cwd = await makeTempRepo()
+
+  await gitText({ cwd, args: ["config", "status.showUntrackedFiles", "no"], input: null })
+  await writeFile(join(cwd, "new.txt"), "new")
+
+  expect(await hasUncommittedChanges(cwd)).toBe(true)
 })
