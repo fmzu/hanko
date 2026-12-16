@@ -73,7 +73,7 @@ test("止まった PR があれば、ボタンを元に戻し、隣に題名と�
   await waitFor(() => expect(screen.getByRole("button", { name: "マージ" })).toBeTruthy())
 })
 
-test("断られたら理由を出し、始まったことにしない", async () => {
+test("頼む直前に始まったと知らせ、断られたら理由を出して終わったと知らせる", async () => {
   fakeApi(() => null)
   const started: Array<string> = []
   const screen = renderWithQuery(
@@ -84,7 +84,7 @@ test("断られたら理由を出し、始まったことにしない", async ()
       disabled={false}
       titles={{}}
       onStarted={() => started.push("started")}
-      onFinished={() => null}
+      onFinished={() => started.push("finished")}
       hiddenUntilStarted={false}
     />,
   )
@@ -92,7 +92,7 @@ test("断られたら理由を出し、始まったことにしない", async ()
   fireEvent.click(screen.getByRole("button", { name: "マージ" }))
 
   await screen.findByText("見つからない")
-  expect(started).toEqual([])
+  expect(started).toEqual(["started", "finished"])
 })
 
 test("disabled なら、選んだ PR があっても押せない", () => {

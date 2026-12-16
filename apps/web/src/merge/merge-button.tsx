@@ -20,8 +20,9 @@ type Props = {
   disabled: boolean
   /** PR の id → 題名。止まった PR の名前を出すのに使う（入った PR は一覧から消えるので、始めたときに覚える） */
   titles: Record<string, string>
+  /** マージを頼む直前（返事を待つ間も選んだ PR を変えさせないため） */
   onStarted: () => void
-  /** 始めたマージが終わったか、進み具合を読めなくなった。選んだ PR はそれまで残しておく */
+  /** 始めたマージが終わったか、断られたか、進み具合を読めなくなった。選んだ PR はそれまで残しておく */
   onFinished: () => void
   /** まだマージを始めていなければ何も出さない（マージ済みの PR の詳細。始めたマージの結果と注意は出し続ける） */
   hiddenUntilStarted: boolean
@@ -50,10 +51,9 @@ export function MergeButton(props: Props) {
       const body = await res.json()
       return { jobId: body.job.id, prIds, titles: props.titles }
     },
-    onSuccess: (result) => {
-      setStarted(result)
-      props.onStarted()
-    },
+    onMutate: () => props.onStarted(),
+    onError: () => props.onFinished(),
+    onSuccess: (result) => setStarted(result),
   })
   const state = toMergeButtonState({
     pending: mutation.isPending,
