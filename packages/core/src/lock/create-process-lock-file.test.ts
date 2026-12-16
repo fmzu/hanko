@@ -1,6 +1,6 @@
 import { hostname } from "node:os"
 import { expect, test } from "bun:test"
-import { mkdtemp, readFile } from "node:fs/promises"
+import { mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createProcessLockFile } from "#/lock/create-process-lock-file"
@@ -18,11 +18,12 @@ test("作って自分の情報を書く。すでにあれば exists で、中身
   expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({ purpose: "merge" })
 })
 
-test("フォルダが無いなどで作れなければ Error", async () => {
+test("置き場所のフォルダが作れなければ Error", async () => {
+  const file = join(await mkdtemp(join(tmpdir(), "hanko-lock-")), "file")
+
+  await writeFile(file, "")
+
   expect(
-    await createProcessLockFile({
-      path: "/hanko-test-no-such-folder/merge.lock",
-      purpose: "merge",
-    }),
+    await createProcessLockFile({ path: join(file, "hanko", "merge.lock"), purpose: "merge" }),
   ).toBeInstanceOf(Error)
 })

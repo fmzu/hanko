@@ -80,3 +80,19 @@ test("中身の無い鍵は、作られてすぐなら取れず、時間がた�
 
   expect(await takeProcessLock({ path, purpose: "merge" })).toBe(true)
 })
+
+test("古い鍵を同時に取り直しに来ても、取れるのは1つだけ", async () => {
+  const cwd = await makeTempRepo()
+  const dead = {
+    pid: await findDeadPid(),
+    hostname: hostname(),
+    purpose: "merge",
+    startedAt: started,
+  } as const
+  const path = await writeProcessLockFile(cwd, dead)
+  const results = await Promise.all(
+    Array.from({ length: 8 }, () => takeProcessLock({ path, purpose: "patrol" })),
+  )
+
+  expect(results.filter((result) => result === true)).toHaveLength(1)
+})
