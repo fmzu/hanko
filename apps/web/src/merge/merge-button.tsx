@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 import { CheckIcon, LoaderCircleIcon } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { apiClient } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { isReselected } from "@/merge/is-reselected"
@@ -20,7 +20,10 @@ type Props = {
   disabled: boolean
   /** PR の id → 題名。止まった PR の名前を出すのに使う（入った PR は一覧から消えるので、始めたときに覚える） */
   titles: Record<string, string>
+  /** マージを頼む直前（返事を待つ間も選んだ PR を変えさせないため） */
   onStarted: () => void
+  /** 始めたマージが終わったか、断られたか、進み具合を読めなくなった。選んだ PR はそれまで残しておく */
+  onFinished: () => void
   /** まだマージを始めていなければ何も出さない（マージ済みの PR の詳細。始めたマージの結果と注意は出し続ける） */
   hiddenUntilStarted: boolean
 }
@@ -32,7 +35,7 @@ type Started = {
 }
 
 /**
- * 選んだ PR を、選んだ順にまとめてマージする（人が押したときだけ。AI が CLI から始める道は無い）。
+ * 選んだ PR を、渡された順にまとめてマージする（人が押したときだけ。AI が CLI から始める道は無い）。
  * 進み具合はボタンの中で見せる（回るアイコン →「マージした」）。止まった PR があるときだけ、隣に理由を出す
  */
 export function MergeButton(props: Props) {
@@ -48,10 +51,9 @@ export function MergeButton(props: Props) {
       const body = await res.json()
       return { jobId: body.job.id, prIds, titles: props.titles }
     },
-    onSuccess: (result) => {
-      setStarted(result)
-      props.onStarted()
-    },
+    onMutate: () => props.onStarted(),
+    onError: () => props.onFinished(),
+    onSuccess: (result) => setStarted(result),
   })
   const state = toMergeButtonState({
     pending: mutation.isPending,
@@ -65,6 +67,14 @@ export function MergeButton(props: Props) {
   const shown = started !== null && !isReselected(started.prIds, props.prIds) ? started : null
   const notes = finished === null || shown === null ? [] : toMergeNotes(finished, shown.titles)
   const errors = [mutation.error, job.error].filter((error) => error !== null)
+  const ended = finished !== null || job.error !== null
+  const onFinished = props.onFinished
+
+  useEffect(() => {
+    if (ended) {
+      onFinished()
+    }
+  }, [ended, onFinished])
 
   if (props.hiddenUntilStarted && started === null && !mutation.isPending) {
     return null

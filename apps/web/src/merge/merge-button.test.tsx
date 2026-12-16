@@ -36,6 +36,7 @@ test("選んだ順のまま頼み、走っている間は「マージ中」、�
       disabled={false}
       titles={{}}
       onStarted={() => started.push("started")}
+      onFinished={() => null}
       hiddenUntilStarted={false}
     />,
   )
@@ -61,6 +62,7 @@ test("止まった PR があれば、ボタンを元に戻し、隣に題名と�
       disabled={false}
       titles={{ a1: "ログイン" }}
       onStarted={() => null}
+      onFinished={() => null}
       hiddenUntilStarted={false}
     />,
   )
@@ -71,7 +73,7 @@ test("止まった PR があれば、ボタンを元に戻し、隣に題名と�
   await waitFor(() => expect(screen.getByRole("button", { name: "マージ" })).toBeTruthy())
 })
 
-test("断られたら理由を出し、始まったことにしない", async () => {
+test("頼む直前に始まったと知らせ、断られたら理由を出して終わったと知らせる", async () => {
   fakeApi(() => null)
   const started: Array<string> = []
   const screen = renderWithQuery(
@@ -82,6 +84,7 @@ test("断られたら理由を出し、始まったことにしない", async ()
       disabled={false}
       titles={{}}
       onStarted={() => started.push("started")}
+      onFinished={() => started.push("finished")}
       hiddenUntilStarted={false}
     />,
   )
@@ -89,7 +92,7 @@ test("断られたら理由を出し、始まったことにしない", async ()
   fireEvent.click(screen.getByRole("button", { name: "マージ" }))
 
   await screen.findByText("見つからない")
-  expect(started).toEqual([])
+  expect(started).toEqual(["started", "finished"])
 })
 
 test("disabled なら、選んだ PR があっても押せない", () => {
@@ -101,6 +104,7 @@ test("disabled なら、選んだ PR があっても押せない", () => {
       disabled={true}
       titles={{}}
       onStarted={() => null}
+      onFinished={() => null}
       hiddenUntilStarted={false}
     />,
   )
@@ -117,6 +121,7 @@ test("hiddenUntilStarted なら、始めるまでは何も出さない", () => {
       disabled={true}
       titles={{}}
       onStarted={() => null}
+      onFinished={() => null}
       hiddenUntilStarted={true}
     />,
   )

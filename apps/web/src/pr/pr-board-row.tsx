@@ -16,13 +16,15 @@ const markClassName = "border-amber-400 bg-amber-50 text-amber-900"
 type Props = {
   repo: string
   pr: PrRow
-  /** 選んだ順（1 から）。選んでいなければ 0 */
-  order: number
+  /** マージするものに選んでいるか */
+  checked: boolean
+  /** まとめてマージの最中は、選んだものを変えられない */
+  locked: boolean
   onToggle: () => void
 }
 
 /**
- * マージ待ちの一覧の1行。マージできる PR だけチェックを付けられ、付けた順の番号を出す。
+ * マージ待ちの一覧の1行。マージできる PR だけチェックを付けられる。
  * 目印（確認をすり抜けられる所を PR が触った）は、よく見てほしいので題名の横に出す
  */
 export function PrBoardRow(props: Props) {
@@ -31,17 +33,12 @@ export function PrBoardRow(props: Props) {
   return (
     <TableRow>
       <TableCell>
-        <label className="flex items-center gap-2">
-          <Checkbox
-            checked={props.order > 0}
-            disabled={!props.pr.approvable && props.order === 0}
-            onCheckedChange={props.onToggle}
-            aria-label={`${props.pr.title} を選ぶ`}
-          />
-          <span className="w-4 text-xs text-muted-foreground">
-            {props.order > 0 ? props.order : ""}
-          </span>
-        </label>
+        <Checkbox
+          checked={props.checked}
+          disabled={props.locked || (!props.pr.approvable && !props.checked)}
+          onCheckedChange={props.onToggle}
+          aria-label={`${props.pr.title} を選ぶ`}
+        />
       </TableCell>
       <TableCell>
         <div className="flex flex-wrap items-center gap-1">
