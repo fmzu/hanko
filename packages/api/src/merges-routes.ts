@@ -7,7 +7,7 @@ import type { ApiContext } from "#/types"
 
 const mergeRequest = z.object({ repo: z.string(), prIds: z.array(z.string()).min(1) })
 
-/** まとめてマージを始める（人が画面で選んだ順）と、その進み具合を読む。マージを始められるのはこの画面からだけ */
+/** まとめてマージを始める（画面が渡した順）と、その進み具合を読む。マージを始められるのはこの画面からだけ */
 export function mergesRoutes(context: ApiContext) {
   return new Hono()
     .post("/", zValidator("json", mergeRequest), async (c) => {

@@ -14,20 +14,21 @@ function inTable(row: ReactNode) {
   )
 }
 
-test("選んだ順の番号を出し、チェックを押したら知らせる", () => {
+test("選んでいればチェックを付け、押したら知らせる", () => {
   const toggles: Array<string> = []
   const screen = inTable(
     <PrBoardRow
       repo="/r"
       pr={samplePrRow("a1", "ログイン")}
-      order={2}
+      checked={true}
+      locked={false}
       onToggle={() => toggles.push("a1")}
     />,
   )
 
   fireEvent.click(screen.getByRole("checkbox", { name: "ログイン を選ぶ" }))
 
-  expect(screen.getByText("2")).toBeTruthy()
+  expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true")
   expect(toggles).toEqual(["a1"])
   expect(screen.getByRole("link", { name: "ログイン" }).getAttribute("href")).toBe(
     "#/prs/a1?repo=%2Fr",
@@ -45,7 +46,9 @@ test("マージできない PR はチェックできず、理由と目印を出�
     problems: [{ kind: "conflict" as const, message: "入れ先と衝突する: x.txt" }],
     approvable: false,
   }
-  const screen = inTable(<PrBoardRow repo="/r" pr={pr} order={0} onToggle={() => null} />)
+  const screen = inTable(
+    <PrBoardRow repo="/r" pr={pr} checked={false} locked={false} onToggle={() => null} />,
+  )
 
   expect(screen.getByRole("checkbox", { name: "検索 を選ぶ" }).hasAttribute("disabled")).toBe(true)
   expect(screen.getByText("衝突").getAttribute("title")).toBe("入れ先と衝突する: x.txt")
@@ -54,7 +57,25 @@ test("マージできない PR はチェックできず、理由と目印を出�
 
 test("開いていない PR は状態を添える", () => {
   const pr = { ...samplePrRow("c3", "古い"), state: "merged" as const, approvable: false }
-  const screen = inTable(<PrBoardRow repo="/r" pr={pr} order={0} onToggle={() => null} />)
+  const screen = inTable(
+    <PrBoardRow repo="/r" pr={pr} checked={false} locked={false} onToggle={() => null} />,
+  )
 
   expect(screen.getByText(/（merged）/)).toBeTruthy()
+})
+
+test("まとめてマージの最中は、選んだ PR もチェックを変えられない", () => {
+  const screen = inTable(
+    <PrBoardRow
+      repo="/r"
+      pr={samplePrRow("a1", "ログイン")}
+      checked={true}
+      locked={true}
+      onToggle={() => null}
+    />,
+  )
+
+  expect(screen.getByRole("checkbox", { name: "ログイン を選ぶ" }).hasAttribute("disabled")).toBe(
+    true,
+  )
 })

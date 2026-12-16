@@ -33,6 +33,7 @@ export function PrMergeSection(props: Props) {
           disabled={!props.mergeable || !props.isOpen}
           titles={{ [props.prId]: props.title }}
           onStarted={() => null}
+          onFinished={() => null}
           hiddenUntilStarted={!props.isOpen}
         />
       </div>

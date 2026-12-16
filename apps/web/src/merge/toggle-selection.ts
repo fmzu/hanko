@@ -1,4 +1,4 @@
-/** 選んだ PR の並び（選んだ順にマージする）。選んでいれば外し、選んでいなければ最後に足す */
+/** 選んだ PR。選んでいれば外し、選んでいなければ足す（マージする順は一覧の並び） */
 export function toggleSelection(
   selected: ReadonlyArray<string>,
   prId: string,
