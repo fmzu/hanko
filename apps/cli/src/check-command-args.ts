@@ -32,7 +32,7 @@ export function checkCommandArgs(
     return new Error(`このコマンドでは使えない指定: ${unused.map((entry) => entry[1]).join(", ")}`)
   }
 
-  if (rest.length !== spec.positionals) {
+  if (spec.positionals !== null && rest.length !== spec.positionals) {
     return new Error(
       `言葉の数が違う（${spec.positionals} 個のところ ${rest.length} 個）: ${rest.join(" ")}`,
     )

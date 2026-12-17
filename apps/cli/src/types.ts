@@ -1,4 +1,6 @@
 import type { WebFiles } from "@hanko/api/types"
+import type { MergeProblem } from "@hanko/core/merge/types"
+import type { Pr } from "@hanko/core/pr/types"
 
 /** コマンドの後ろに付けられる指定。付いていないものは null か false */
 export type CliOptions = {
@@ -20,8 +22,18 @@ export type CliOptions = {
 }
 
 /**
+ * 人が使っている端末。write は端末へそのまま書き、ask は質問を出して1行の答えを読む（入力が終わっていれば null）。
+ * 標準入力と標準出力の両方が端末のときだけ作られる（テストで人の答えを差しこめるように、入口から渡す）。
+ */
+export type Terminal = {
+  write: (text: string) => void
+  ask: (question: string) => string | null
+}
+
+/**
  * 1つのコマンドが受け取るもの。readStdin は `--body-file -` のときだけ呼ぶ。
  * writeLog は、終わらないコマンド（serve）が途中の様子を出すため（標準エラーへ）。
+ * terminal は、人が端末で打っているときだけ入る（AI が端末なしで流しているときは null）。
  */
 export type CliInput = {
   cwd: string
@@ -29,6 +41,7 @@ export type CliInput = {
   options: CliOptions
   readStdin: () => Promise<string>
   writeLog: (line: string) => void
+  terminal: Terminal | null
   /** serve が配る画面のファイルを読む（ソースからなら組み立てたフォルダ、実行ファイルなら中に埋め込んだもの） */
   loadWebFiles: () => Promise<WebFiles>
 }
@@ -51,3 +64,10 @@ export type CommandView = {
 
 /** ID で当てる相手の種類。ref の置き場所（`refs/hanko/<種類>/`）の名前と同じ */
 export type EntityFolder = "issues" | "prs"
+
+/** マージの候補の PR。shortId は画面に出す短い ID、problems は今マージできない理由（空ならマージできる） */
+export type MergeCandidate = {
+  pr: Pr
+  shortId: string
+  problems: ReadonlyArray<MergeProblem>
+}

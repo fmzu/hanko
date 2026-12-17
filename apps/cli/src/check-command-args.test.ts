@@ -33,3 +33,14 @@ test("言葉が余っても足りなくても断る", () => {
   )
   expect(close === undefined ? null : checkCommandArgs(close, [], options)).toBeInstanceOf(Error)
 })
+
+test("言葉の数を決めていないコマンド（merge）は、何個でも通る。使わない指定は断る", () => {
+  const merge = commands.get("merge")
+  const options = makeInput({ cwd: ".", positionals: [], options: {} }).options
+
+  expect(merge === undefined ? null : checkCommandArgs(merge, [], options)).toBeNull()
+  expect(merge === undefined ? null : checkCommandArgs(merge, ["aaaa", "bbbb"], options)).toBeNull()
+  expect(
+    merge === undefined ? null : checkCommandArgs(merge, [], { ...options, all: true }),
+  ).toBeInstanceOf(Error)
+})

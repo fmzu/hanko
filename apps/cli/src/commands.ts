@@ -4,6 +4,7 @@ import { issueCommentCommand } from "@/commands/issue-comment-command"
 import { issueCreateCommand } from "@/commands/issue-create-command"
 import { issueListCommand } from "@/commands/issue-list-command"
 import { issueShowCommand } from "@/commands/issue-show-command"
+import { mergeCommand } from "@/commands/merge-command"
 import { prCloseCommand } from "@/commands/pr-close-command"
 import { prCommentCommand } from "@/commands/pr-comment-command"
 import { prCreateCommand } from "@/commands/pr-create-command"
@@ -54,5 +55,6 @@ export const commands: ReadonlyMap<string, CommandSpec> = new Map([
     "task submit",
     { run: taskSubmitCommand, options: ["title", "body", "bodyFile"], positionals: 0 },
   ],
+  ["merge", { run: mergeCommand, options: [], positionals: null }],
   ["serve", { run: serveCommand, options: ["interval", "port", "once"], positionals: 0 }],
 ])
