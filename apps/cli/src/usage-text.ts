@@ -18,6 +18,13 @@ export const usageText = `使い方: hanko <コマンド> [指定]
   pr close <ID>                                  マージせずにやめる
   review add <PR の ID> --verdict <approve|request_changes|comment> [--body <本文> | --body-file <ファイル|->]
                                                  判定は画面に出すだけで、承認の条件には数えない
+  task start --title <題> [--body <本文> | --body-file <ファイル|->] [--target <入れ先>]
+                                                 Issue を立て、入れ先の今の先頭からブランチ task/<Issue の短い ID> と
+                                                 worktree（<リポジトリ>.worktrees/<Issue の短い ID>）を作り、その場所を出す
+  task submit [--title <題>] [--body <本文> | --body-file <ファイル|->]
+                                                 worktree の中で打つ。コミットしていない変更があれば出さない
+                                                 開いている PR が無ければ PR を出し（題の既定は Issue の題）、あれば送るだけ
+                                                 マージ済みの PR の worktree は、serve と次の task start が消す
   serve [--interval <秒>] [--port <番号>] [--once]
                                                  登録した全部のリポジトリを見回り、PR の head に確認（.hanko/checks.json）を流す
                                                  外でマージされた PR はマージ済みにして、紐づく Issue を閉じる

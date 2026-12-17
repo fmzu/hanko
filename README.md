@@ -36,6 +36,8 @@ hanko issue show <ID>
 hanko issue comment <ID> --body "本文"
 hanko issue close <ID>
 hanko pr create --title "題" [--issue <ID>]       # 今いるブランチを置き場へ送ってから PR を出す（入れるものが無ければ出さない。同じ元 → 入れ先の PR が開いていれば注意）
+hanko task start --title "題" [--target <入れ先>]   # Issue を立て、入れ先の先頭からブランチと worktree（<リポジトリ>.worktrees/<短い ID>）を作って場所を出す
+hanko task submit [--title "題"]       # worktree の中で打つ。コミット済みなら、開いている PR が無ければ PR を出し、あれば置き場へ送るだけ
 hanko pr list [--all]                 # 開いている PR（--all で閉じた・マージ済みも）
 hanko pr show <ID>
 hanko pr comment <ID> --body "本文"
